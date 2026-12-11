@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Schola",
+    "slug": "schola",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.schola.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B5CAB",
+        "foregroundImage": "./assets/brand/android-foreground.png",
+        "backgroundImage": "./assets/brand/android-background.png",
+        "monochromeImage": "./assets/brand/android-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.schola.app"
+    },
+    "web": {
+      "favicon": "./assets/brand/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#EBEBEB",
+          "image": "./assets/brand/icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "scheme": "schola",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "https://api.schola.com.ng/api/v1"
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
+  }
+}

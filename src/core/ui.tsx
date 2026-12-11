@@ -1,0 +1,168 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Ionicons } from '@expo/vector-icons'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native'
+import type { StyleProp, TextInputProps, TextStyle, ViewStyle } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { colors as light, darkColors, fonts, radius, shadow, size, space } from './theme'
+
+/** Small UI kit shared by the Schola apps (light and dark). */
+
+export const useColors = () => (useColorScheme() === 'dark' ? darkColors : light)
+
+type Tone = 'default' | 'muted' | 'primary' | 'success' | 'warning' | 'danger'
+type Variant = 'display' | 'title' | 'subtitle' | 'body' | 'small'
+
+export function Txt({ children, variant = 'body', tone = 'default', weight, style, numberOfLines }: { children: ReactNode; variant?: Variant; tone?: Tone; weight?: keyof typeof fonts; style?: StyleProp<TextStyle>; numberOfLines?: number }) {
+  const c = useColors()
+  const color = tone === 'default' ? c.text : tone === 'muted' ? c.muted : c[tone]
+  const w = weight ?? (variant === 'display' || variant === 'title' ? 'semibold' : 'regular')
+  return (
+    <Text numberOfLines={numberOfLines} style={[{ color, fontFamily: fonts[w], fontSize: size[variant], lineHeight: Math.round(size[variant] * 1.45) }, style]}>
+      {children}
+    </Text>
+  )
+}
+
+export function Screen({ children, scroll = true, refreshing, onRefresh, padded = true, edges = ['top'] }: { children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; padded?: boolean; edges?: ('top' | 'bottom')[] }) {
+  const c = useColors()
+  const pad = padded ? { padding: space(4), gap: space(3) } : undefined
+  return (
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.appBg }}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={[pad, { paddingBottom: space(10) }]} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}>
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[{ flex: 1 }, pad]}>{children}</View>
+      )}
+    </SafeAreaView>
+  )
+}
+
+export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
+  const c = useColors()
+  const base = [{ backgroundColor: c.card, borderRadius: radius.lg, padding: space(4), gap: space(2) }, shadow, style]
+  return onPress ? (
+    <Pressable onPress={onPress} style={({ pressed }) => [...base, pressed && { opacity: 0.85 }]}>
+      {children}
+    </Pressable>
+  ) : (
+    <View style={base}>{children}</View>
+  )
+}
+
+export function Button({ title, onPress, loading, disabled, variant = 'primary', icon, style }: { title: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: 'primary' | 'outline' | 'ghost' | 'danger'; icon?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const c = useColors()
+  const bg = variant === 'primary' ? c.primary : variant === 'danger' ? c.danger : 'transparent'
+  const fg = variant === 'primary' || variant === 'danger' ? c.white : variant === 'outline' ? c.text : c.primary
+  const off = disabled || loading
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={off}
+      style={({ pressed }) => [
+        { minHeight: 46, borderRadius: radius.md, paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space(2), backgroundColor: bg },
+        variant === 'outline' && { borderWidth: 1, borderColor: c.border, backgroundColor: c.card },
+        (pressed || off) && { opacity: off ? 0.5 : 0.85 },
+        style,
+      ]}
+    >
+      {loading ? <ActivityIndicator color={fg} /> : icon}
+      <Text style={{ color: fg, fontFamily: fonts.semibold, fontSize: size.subtitle }}>{title}</Text>
+    </Pressable>
+  )
+}
+
+export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
+  const c = useColors()
+  return (
+    <View style={{ gap: space(1.5) }}>
+      <Txt variant="small" weight="medium" tone="muted">
+        {label}
+      </Txt>
+      <TextInput
+        placeholderTextColor={c.muted}
+        {...props}
+        // 16px stops iOS zooming into the field.
+        style={[{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: error ? c.danger : c.border, backgroundColor: c.card, color: c.text, paddingHorizontal: space(3.5), fontFamily: fonts.regular, fontSize: 16 }, props.style]}
+      />
+      {error ? (
+        <Txt variant="small" tone="danger">
+          {error}
+        </Txt>
+      ) : null}
+    </View>
+  )
+}
+
+/** A password field with an eye button to show or hide what was typed. */
+export function PasswordField({ label, error, ...props }: Omit<TextInputProps, 'secureTextEntry'> & { label: string; error?: string }) {
+  const c = useColors()
+  const [shown, setShown] = useState(false)
+  return (
+    <View>
+      <Field label={label} error={error} autoCapitalize="none" autoCorrect={false} {...props} secureTextEntry={!shown} style={[{ paddingRight: 48 }, props.style]} />
+      <Pressable
+        onPress={() => setShown((s) => !s)}
+        accessibilityRole="button"
+        accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+        hitSlop={8}
+        // Sits over the input (below the label), whatever the error line does.
+        style={{ position: 'absolute', right: 0, top: Math.round(size.small * 1.45) + space(1.5), width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Ionicons name={shown ? 'eye-off-outline' : 'eye-outline'} size={20} color={c.muted} />
+      </Pressable>
+    </View>
+  )
+}
+
+export function Badge({ label, tone = 'primary' }: { label: string; tone?: 'primary' | 'success' | 'warning' | 'danger' | 'muted' }) {
+  const c = useColors()
+  const map = { primary: [c.primarySoft, c.primary], success: [c.successSoft, c.success], warning: [c.warningSoft, c.warning], danger: [c.dangerSoft, c.danger], muted: [c.border, c.muted] } as const
+  const [bg, fg] = map[tone]
+  return (
+    <View style={{ alignSelf: 'flex-start', backgroundColor: bg, borderRadius: radius.pill, paddingHorizontal: space(2.5), paddingVertical: 2 }}>
+      <Text style={{ color: fg, fontFamily: fonts.semibold, fontSize: size.small }}>{label}</Text>
+    </View>
+  )
+}
+
+export function Loading({ label }: { label?: string }) {
+  const c = useColors()
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator color={c.primary} size="large" />
+      {label ? <Txt tone="muted">{label}</Txt> : null}
+    </View>
+  )
+}
+
+export function Empty({ title, text, icon }: { title: string; text?: string; icon?: ReactNode }) {
+  return (
+    <View style={[styles.center, { paddingVertical: space(12), gap: space(2) }]}>
+      {icon}
+      <Txt variant="subtitle" weight="semibold">
+        {title}
+      </Txt>
+      {text ? (
+        <Txt tone="muted" style={{ textAlign: 'center' }}>
+          {text}
+        </Txt>
+      ) : null}
+    </View>
+  )
+}
+
+export function Notice({ text, tone = 'warning' }: { text: string; tone?: 'warning' | 'danger' | 'success' | 'primary' }) {
+  const c = useColors()
+  const bg = tone === 'warning' ? c.warningSoft : tone === 'danger' ? c.dangerSoft : tone === 'success' ? c.successSoft : c.primarySoft
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: radius.md, padding: space(3) }}>
+      <Txt tone={tone}>{text}</Txt>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({ center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 } })
