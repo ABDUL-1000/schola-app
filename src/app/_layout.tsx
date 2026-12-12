@@ -71,8 +71,7 @@ function Navigator() {
             </Stack.Protected>
             <Stack.Protected guard={signedIn && role === 'GUARDIAN'}>
               <Stack.Screen name="parent/index" />
-              <Stack.Screen name="kids/index" />
-              <Stack.Screen name="kids/[world]" />
+              <Stack.Screen name="kids" />
             </Stack.Protected>
             <Stack.Protected guard={signedIn && role === 'STUDENT'}>
               <Stack.Screen name="student/index" />

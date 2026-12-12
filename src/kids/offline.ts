@@ -182,3 +182,19 @@ export function applyPending(catalog: Catalog, pending: Attempt[]): Catalog {
   const stars = catalog.rewards.stars + extraStars
   return { ...catalog, courses, rewards: { ...catalog.rewards, stars, coins: stars * 10, lessons: catalog.rewards.lessons + extraLessons, playedToday: true } }
 }
+
+/** Forget everything Kids mode saved on this phone (on sign-out, so the next account starts clean). */
+export async function clearOffline() {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(KEY))
+    if (keys.length) await AsyncStorage.multiRemove(keys)
+  } catch {
+    // nothing saved
+  }
+  try {
+    const dir = files()
+    if (dir.exists) dir.delete()
+  } catch {
+    // already gone
+  }
+}

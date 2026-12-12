@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, get, post } from '@/core/api'
 import { getSession } from '@/core/session'
@@ -162,5 +163,10 @@ export const sendAttempts = (learnerId: string, attempts: Attempt[]) => post<{ s
 
 export function useRefreshLearn() {
   const qc = useQueryClient()
-  return () => qc.invalidateQueries({ queryKey: ['learn'] })
+  // Not the open lesson: reloading it would restart the player.
+  return useCallback(() => Promise.all([qc.invalidateQueries({ queryKey: ['learn', 'catalog'] }), qc.invalidateQueries({ queryKey: ['learn', 'learners'] })]), [qc])
 }
+
+/** Every lesson in a world, in order (a world can have more than one course). */
+export const lessonsInWorld = (catalog: Catalog | undefined, world: string) =>
+  (catalog?.courses ?? []).filter((c) => c.world === world).flatMap((c) => c.units.flatMap((u) => u.lessons))

@@ -17,6 +17,8 @@ export interface MapStop {
   stars?: number
   /** Story / review stops get a special icon. */
   kind?: 'lesson' | 'story' | 'review'
+  /** Part of a paid plan the family doesn't have yet. */
+  paid?: boolean
 }
 
 const STEP = 120 // vertical space per stop
@@ -86,9 +88,10 @@ function StopButton({ stop, world, x, y, index, onPress, mascotSide }: { stop: M
     return () => loop?.stop()
   }, [current, bounce])
 
-  const color = stop.state === 'locked' ? 'locked' : world.tone
+  const paid = !!stop.paid && stop.state !== 'done'
+  const color = paid ? 'sun' : stop.state === 'locked' ? 'locked' : world.tone
   const icon: keyof typeof Ionicons.glyphMap =
-    stop.state === 'locked' ? 'lock-closed' : stop.kind === 'story' ? 'book' : stop.kind === 'review' ? 'trophy' : stop.state === 'done' ? 'checkmark' : 'star'
+    paid ? 'key' : stop.state === 'locked' ? 'lock-closed' : stop.kind === 'story' ? 'book' : stop.kind === 'review' ? 'trophy' : stop.state === 'done' ? 'checkmark' : 'star'
 
   return (
     <View style={{ position: 'absolute', left: x - STOP / 2, top: y - STOP / 2, width: STOP, alignItems: 'center' }}>
@@ -99,7 +102,7 @@ function StopButton({ stop, world, x, y, index, onPress, mascotSide }: { stop: M
       ) : null}
       <Animated.View style={{ transform: [{ translateY: bounce.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
         <Raised color={color} onPress={onPress} radius={STOP / 2} label={`${stop.title}${stop.state === 'locked' ? ', locked' : ''}`} faceStyle={{ width: STOP, height: STOP - 6 }}>
-          <Ionicons name={icon} size={36} color={stop.state === 'locked' ? kidColors.lockedDepth : kidColors.white} />
+          <Ionicons name={icon} size={36} color={stop.state === 'locked' && !paid ? kidColors.lockedDepth : kidColors.white} />
         </Raised>
       </Animated.View>
       {stop.state === 'done' ? (

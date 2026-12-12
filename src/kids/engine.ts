@@ -1,6 +1,7 @@
+/* eslint-disable @typescript-eslint/array-type -- this file is copied word-for-word between the app and the website, whose lint styles differ. */
 /**
  * Schola Learn lesson rules, shared word-for-word by the app (schola-app/src/kids/engine.ts)
- * and the parent website (schola-guardian-web/src/lib/learn/engine.ts). Change both together.
+ * and the parent website (schola-guardian-web/src/components/learn/engine.ts). Change both together.
  *
  *  - Each answer step gives the child 3 tries: 1st wrong → "try again", 2nd wrong → a hint,
  *    3rd wrong → the answer is shown and the child taps it. Nobody gets stuck.
@@ -15,12 +16,12 @@ export interface Choice {
 }
 export type Step =
   | { id: string; type: 'say'; text: string; show?: string; image?: string }
-  | { id: string; type: 'choose'; prompt: string; show?: string; image?: string; choices: Choice[]; answer: number; hint?: string; skill?: string }
-  | { id: string; type: 'match'; prompt: string; pairs: { left: string; right: string }[]; skill?: string }
+  | { id: string; type: 'choose'; prompt: string; show?: string; image?: string; choices: Array<Choice>; answer: number; hint?: string; skill?: string }
+  | { id: string; type: 'match'; prompt: string; pairs: Array<{ left: string; right: string }>; skill?: string }
   | { id: string; type: 'trace'; prompt: string; letter: string; skill?: string }
   | { id: string; type: 'build'; prompt: string; word: string; extra?: string; skill?: string }
   | { id: string; type: 'speak'; prompt: string; expect: string; image?: string; skill?: string }
-  | { id: string; type: 'quiz'; question: string; options: string[]; answer: number; explain?: string; skill?: string }
+  | { id: string; type: 'quiz'; question: string; options: Array<string>; answer: number; explain?: string; skill?: string }
   | { id: string; type: 'note'; title?: string; body: string; image?: string }
   | { id: string; type: 'page'; text: string; image?: string };
 
@@ -31,7 +32,7 @@ export interface PlayableLesson {
   minutes: number;
   version: number;
   course: { id: string; title: string; world: string | null; guide: string | null };
-  steps: Step[];
+  steps: Array<Step>;
   /** Spoken text → audio link (or a downloaded file on the phone). */
   audio: Record<string, string>;
 }
@@ -41,7 +42,7 @@ export type Outcome = 'first' | 'retry' | 'shown' | 'none';
 
 /** Steps the child answers (the rest are just watched or read). */
 // Tracing and speaking are practice (checked loosely), so they don't change the score.
-export const ANSWERED: Step['type'][] = ['choose', 'match', 'build', 'quiz'];
+export const ANSWERED: Array<Step['type']> = ['choose', 'match', 'build', 'quiz'];
 export const isAnswered = (s: Step) => ANSWERED.includes(s.type);
 
 /** Tries before the answer is shown. */
@@ -57,7 +58,7 @@ export function outcomeFor(wrongTries: number, shown: boolean): Outcome {
 }
 
 /** Score 0–100 for a played lesson. A lesson with nothing to answer scores 100. */
-export function scoreOf(outcomes: Outcome[]): number {
+export function scoreOf(outcomes: Array<Outcome>): number {
   const counted = outcomes.filter((o) => o !== 'none');
   if (!counted.length) return 100;
   const points = counted.reduce((t, o) => t + (o === 'first' ? 1 : o === 'retry' ? 0.6 : 0), 0);
@@ -67,12 +68,12 @@ export function scoreOf(outcomes: Outcome[]): number {
 export const starsFor = (score: number) => (score >= 95 ? 3 : score >= 85 ? 2 : score >= 70 ? 1 : 0);
 
 /** Skills to send with the result: missed (not right first time) and correct (right first time). */
-export function skillsOf(steps: Step[], outcomes: Outcome[]) {
+export function skillsOf(steps: Array<Step>, outcomes: Array<Outcome>) {
   const missed = new Set<string>();
   const correct = new Set<string>();
   steps.forEach((s, i) => {
     const skill = 'skill' in s ? s.skill : undefined;
-    const o = outcomes[i];
+    const o = itemAt(outcomes, i);
     if (!skill || !o || o === 'none') return;
     if (o === 'first') correct.add(skill);
     else missed.add(skill);
@@ -80,7 +81,10 @@ export function skillsOf(steps: Step[], outcomes: Outcome[]) {
   return { missed: [...missed], correct: [...correct].filter((s) => !missed.has(s)) };
 }
 
-const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+/** A list item that may not be there (past the end). */
+export const itemAt = <T,>(list: ReadonlyArray<T>, i: number): T | undefined => (i >= 0 && i < list.length ? list[i] : undefined);
+
+const pick = <T,>(list: Array<T>) => list[Math.floor(Math.random() * list.length)];
 
 /** What the guide says. Rotated so it doesn't get boring. */
 export const say = {
@@ -93,7 +97,7 @@ export const say = {
 };
 
 /** Mix up a list (answer tiles, match pairs). Never returns the same order for 2+ items. */
-export function shuffle<T>(list: T[]): T[] {
+export function shuffle<T>(list: Array<T>): Array<T> {
   if (list.length < 2) return [...list];
   for (let attempt = 0; attempt < 5; attempt++) {
     const out = [...list];

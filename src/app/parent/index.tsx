@@ -2,13 +2,13 @@ import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { errorText } from '@/core/api'
-import { Badge, Card, Empty, Loading, Notice, Screen, Txt, useColors } from '@/core/ui'
+import { Card, Empty, Loading, Notice, Screen, Txt, useColors } from '@/core/ui'
 import { radius, space } from '@/core/theme'
 import { AccountBar } from '@/features/account-bar'
 import { Avatar } from '@/features/avatar'
 import { childName, useChildren } from '@/features/parent/children'
 
-/** Parent dashboard: linked children, and the entry to Kids mode (Phase 2). */
+/** Parent dashboard: linked children, and the entry to Kids mode. */
 export default function ParentHome() {
   const c = useColors()
   const children = useChildren()
@@ -17,7 +17,7 @@ export default function ParentHome() {
     <Screen refreshing={children.isRefetching} onRefresh={() => void children.refetch()}>
       <AccountBar subtitle="Parent" />
 
-      {/* Kids learning: opens the Kids mode preview until the lessons are built. */}
+      {/* Kids mode: the child picker, then the worlds. */}
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push('/kids')}
@@ -28,12 +28,11 @@ export default function ParentHome() {
           <Txt variant="subtitle" weight="semibold" style={{ color: c.white }}>
             Learn &amp; play
           </Txt>
-          <Badge label="Preview" tone="warning" />
         </View>
         <Txt style={{ color: c.white, opacity: 0.9 }}>Fun lessons for your little ones: letter sounds, reading, numbers and stories, right here on this tablet.</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1) }}>
           <Txt weight="semibold" style={{ color: c.white }}>
-            Take a look
+            Start learning
           </Txt>
           <Ionicons name="arrow-forward" size={16} color={c.white} />
         </View>
