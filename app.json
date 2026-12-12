@@ -35,6 +35,17 @@
           "image": "./assets/brand/icon.png",
           "imageWidth": 120
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Schola uses the microphone so your child can say words and sounds in lessons. Recordings are only used to check the answer and are not kept.",
+          "speechRecognitionPermission": "Schola listens to your child saying words in lessons to check their pronunciation.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.as"
+          ]
+        }
       ]
     ],
     "scheme": "schola",

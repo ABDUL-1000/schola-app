@@ -66,6 +66,7 @@ export default function LessonScreen() {
     <Player
       lesson={lesson.data}
       world={world}
+      learnerId={learner.id}
       previousStars={list[at]?.stars ?? 0}
       hasNext={!!next && !next.needsPlan}
       onResult={onResult}

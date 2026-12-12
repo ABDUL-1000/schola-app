@@ -9,3 +9,6 @@ export const API_URL: string =
 
 /** https://api.schola.com.ng (the socket server lives at the API's origin). */
 export const API_ORIGIN = API_URL.replace(/^(https?:\/\/[^/]+).*$/, '$1')
+
+/** The parent website (Paystack returns there after paying in the app, then hands back to the app). */
+export const PARENT_WEB_URL: string = (process.env.EXPO_PUBLIC_PARENT_WEB_URL || 'https://guardian.schola.com.ng').replace(/\/$/, '')

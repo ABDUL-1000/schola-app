@@ -35,6 +35,8 @@ export interface PlayableLesson {
   steps: Array<Step>;
   /** Spoken text → audio link (or a downloaded file on the phone). */
   audio: Record<string, string>;
+  /** The server can score the child's speech (Azure). If not, the device listens. */
+  scoring?: boolean;
 }
 
 /** How a step went: right first time, right after a retry, answer shown, or nothing to answer. */
@@ -81,6 +83,35 @@ export function skillsOf(steps: Array<Step>, outcomes: Array<Outcome>) {
   return { missed: [...missed], correct: [...correct].filter((s) => !missed.has(s)) };
 }
 
+/** A skill tag in words for parents' reports: "sound:s" → 'The "s" sound'. */
+export function skillLabel(skill: string) {
+  const at = skill.indexOf(':');
+  const kind = at < 0 ? skill : skill.slice(0, at);
+  const v = at < 0 ? '' : skill.slice(at + 1);
+  if (!v) return kind.charAt(0).toUpperCase() + kind.slice(1).replace(/[-_]/g, ' ');
+  switch (kind) {
+    case 'sound':
+      return `The "${v}" sound`;
+    case 'letter':
+      return `Letter ${v.toUpperCase()}${v.toLowerCase() !== v.toUpperCase() ? ` ${v.toLowerCase()}` : ''}`;
+    case 'word':
+      return `Reading "${v}"`;
+    case 'count':
+      return `Counting to ${v}`;
+    case 'family':
+      return `Words ending in -${v}`;
+    case 'number':
+      return `Number ${v}`;
+    case 'shape':
+      return `The ${v} shape`;
+    case 'colour':
+    case 'color':
+      return `The colour ${v}`;
+    default:
+      return `${kind.charAt(0).toUpperCase() + kind.slice(1)}: ${v}`.replace(/[-_]/g, ' ');
+  }
+}
+
 /** A list item that may not be there (past the end). */
 export const itemAt = <T,>(list: ReadonlyArray<T>, i: number): T | undefined => (i >= 0 && i < list.length ? list[i] : undefined);
 
@@ -121,3 +152,75 @@ export const isPictureLink = (s?: string) => !!s && /^(https?:|file:)/.test(s);
 
 /** Words of a story page, for highlighting as they're read. */
 export const wordsOf = (text: string) => text.split(/(\s+)/).filter((w) => w.length > 0);
+
+// ── Listening ("say it" steps) ───────────────────────────
+/** What the listening found: Azure's score, the device's guesses, or nothing usable. */
+export type Hearing =
+  | { by: 'azure'; status: 'ok' | 'quiet'; heard: string; score: number }
+  | { by: 'device'; guesses: Array<string> }
+  | { by: 'none' };
+export type SpeechVerdict = 'great' | 'close' | 'miss' | 'quiet';
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+/** Lower case, letters and numbers only; "3" → "three" (recognizers often write numbers as digits). */
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\b\d+\b/g, (d) => NUMBER_WORDS[Number(d)] ?? d)
+    .replace(/\s+/g, ' ')
+    .trim();
+/** "sss" → "s", "mmm" → "m": a held sound is the same as the letter sound. */
+const squash = (s: string) => s.replace(/(.)\1+/g, '$1');
+
+/** 0–1: how alike two words are (1 = the same). */
+export function likeness(a: string, b: string): number {
+  if (a === b) return 1;
+  if (!a.length || !b.length) return 0;
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const keep = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = keep;
+    }
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length);
+}
+
+/**
+ * Was it said well enough? Kind on purpose: young children, local accents, cheap mics.
+ *  - Azure: a pronunciation score 0–100 (short sounds are marked more gently).
+ *  - Device: its best guesses of the words heard, compared with what was expected.
+ */
+export function judgeSpeech(expect: string, h: Hearing): SpeechVerdict {
+  const want = plain(expect);
+  const short = squash(want.replace(/ /g, '')).length <= 2; // a letter sound like "sss"
+  if (h.by === 'none') return 'miss';
+  if (h.by === 'azure') {
+    if (h.status === 'quiet') return 'quiet';
+    const [great, close] = short ? [55, 30] : [70, 45];
+    return h.score >= great ? 'great' : h.score >= close ? 'close' : 'miss';
+  }
+  if (!h.guesses.length) return 'quiet';
+  let best = 0;
+  for (const g of h.guesses.map(plain)) {
+    if (!g) continue;
+    if (` ${g} `.includes(` ${want} `)) return 'great';
+    // A held letter sound often comes back as a word starting with it ("sss" → "s", "yes", "sea").
+    if (short && g.split(' ').some((w) => squash(w) === squash(want) || w.startsWith(squash(want)))) return 'great';
+    best = Math.max(best, likeness(squash(g), squash(want)), ...g.split(' ').map((w) => likeness(w, want)));
+  }
+  return best >= 0.75 ? 'great' : best >= 0.5 ? 'close' : 'miss';
+}
+
+/** What the guide says after a try. */
+export const sayHeard = {
+  great: () => pick(['Wonderful! I heard you!', 'Yes! You said it!', 'Great talking!', 'Lovely! Well said!']),
+  close: () => pick(['Nearly! Listen and try again.', 'So close! Say it once more.']),
+  miss: () => pick(["Hmm, I didn't quite get that. Listen and try again.", "Let's try that again. Listen first."]),
+  quiet: () => pick(["I couldn't hear you. Say it a little louder!", 'Say it nice and loud!']),
+  together: () => pick(["Let's say it together!", 'Say it with me, then tap the button.']),
+};

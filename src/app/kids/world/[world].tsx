@@ -4,7 +4,8 @@ import type { ScrollViewInstance } from 'react-native'
 import { Redirect, router, useLocalSearchParams } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
-import { BackButton, Bubble, KidText } from '@/kids/ui'
+import { BackButton, Bubble, KidButton, KidText } from '@/kids/ui'
+import { ParentGate } from '@/kids/people'
 import { WorldMap } from '@/kids/map'
 import type { MapStop } from '@/kids/map'
 import { worldByKey } from '@/kids/worlds'
@@ -23,6 +24,9 @@ export default function WorldScreen() {
   const mapWidth = Math.min(width, 560)
   const [said, setSaid] = useState(world.intro)
   const scroll = useRef<ScrollViewInstance>(null)
+  // A paid lesson was tapped: offer grown-ups the way to the plans (behind the gate).
+  const [askGrownUp, setAskGrownUp] = useState(false)
+  const [gate, setGate] = useState(false)
 
   const lessons = useMemo(() => lessonsInWorld(catalog.data, world.key), [catalog.data, world.key])
   const stops: MapStop[] = lessons.map((l) => ({
@@ -51,6 +55,7 @@ export default function WorldScreen() {
 
   const onStop = (s: MapStop) => {
     const words = s.paid ? 'This one is part of Schola Learn. Ask a grown-up to open it for you!' : s.state === 'locked' ? 'Finish the lesson before this one to open it!' : null
+    setAskGrownUp(!!s.paid)
     if (words) {
       setSaid(words)
       void speak(words)
@@ -80,6 +85,11 @@ export default function WorldScreen() {
         </View>
         <View style={{ paddingHorizontal: 20, paddingTop: 12, alignItems: 'flex-start' }}>
           <Bubble text={said} side="left" />
+          {askGrownUp ? (
+            <View style={{ marginTop: 10, width: 300, maxWidth: '100%' }}>
+              <KidButton title="Grown-ups: open all lessons" color="sun" icon="key" onPress={() => setGate(true)} />
+            </View>
+          ) : null}
         </View>
         {catalog.isLoading ? (
           <ActivityIndicator size="large" color={kidColors.white} style={{ marginTop: 40 }} />
@@ -100,6 +110,14 @@ export default function WorldScreen() {
           </ScrollView>
         )}
       </SafeAreaView>
+      <ParentGate
+        open={gate}
+        onClose={() => setGate(false)}
+        onPass={() => {
+          setGate(false)
+          router.push({ pathname: '/parent/learning', params: { buy: 'KIDS', learner: learner.id } })
+        }}
+      />
     </View>
   )
 }

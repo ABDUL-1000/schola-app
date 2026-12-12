@@ -8,7 +8,7 @@ import { Mascot } from '../mascots'
 import type { Mood } from '../mascots'
 import { kidColors, kidRadius } from '../theme'
 import type { World } from '../worlds'
-import { afterWrong, isAnswered, itemAt, newClientId, outcomeFor, say, scoreOf, skillsOf, starsFor } from '../engine'
+import { afterWrong, isAnswered, itemAt, newClientId, outcomeFor, say, sayHeard, scoreOf, skillsOf, starsFor } from '../engine'
 import type { Outcome, PlayableLesson } from '../engine'
 import type { Attempt } from '../api'
 import { buzz, speak, stopSpeaking } from '../voice'
@@ -23,7 +23,7 @@ import type { Stage } from './steps'
  *  - the end → stars and a celebration, or "let's practise again" under 70%.
  * The result is handed to `onResult` (the screen saves it, online or offline).
  */
-export function Player({ lesson, world, previousStars, hasNext, onResult, onExit, onNext }: { lesson: PlayableLesson; world: World; previousStars: number; hasNext: boolean; onResult: (a: Attempt) => void; onExit: () => void; onNext: () => void }) {
+export function Player({ lesson, world, learnerId, previousStars, hasNext, onResult, onExit, onNext }: { lesson: PlayableLesson; learnerId: string; world: World; previousStars: number; hasNext: boolean; onResult: (a: Attempt) => void; onExit: () => void; onNext: () => void }) {
   const { width, height } = useWindowDimensions()
   const [round, setRound] = useState(0)
   const [index, setIndex] = useState(0)
@@ -73,7 +73,9 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
       const outs = lesson.steps.map((s, i) => (isAnswered(s) ? (list[i] ?? 'shown') : 'none'))
       const score = scoreOf(outs)
       const stars = starsFor(score)
-      const { missed, correct } = skillsOf(lesson.steps, outs)
+      // Speaking doesn't change the stars, but sounds a child finds hard go on the practice list.
+      const tried = lesson.steps.map((s, i) => (isAnswered(s) ? outs[i] : s.type === 'speak' ? (list[i] ?? 'none') : 'none'))
+      const { missed, correct } = skillsOf(lesson.steps, tried)
       setResult({ score, stars })
       setMood(stars ? 'cheer' : 'think')
       void speak(say.finish(stars))
@@ -92,7 +94,7 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
     [lesson, finish, show],
   )
 
-  const onRight = () => {
+  const onRight = (said?: string) => {
     if (stage === 'right') return
     const shown = stage === 'shown'
     const list = [...outcomes]
@@ -101,7 +103,7 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
     setStage('right')
     setMood('cheer')
     buzz.right()
-    const words = shown ? "That's it! Well done." : say.praise()
+    const words = said ?? (shown ? "That's it! Well done." : say.praise())
     setLine(words)
     // A quiz with an explanation waits for "Next" so it can be read.
     const hold = step?.type === 'quiz' && !!step.explain
@@ -112,7 +114,7 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
     })
   }
 
-  const onWrong = () => {
+  const onWrong = (said?: string) => {
     const n = wrong + 1
     setWrong(n)
     buzz.wrong()
@@ -120,16 +122,18 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
     setTimeout(() => setMood((m) => (m === 'oops' ? 'happy' : m)), 1400)
     const next = afterWrong(n)
     let words: string
-    if (next === 'again') words = say.tryAgain()
+    const speaking = step?.type === 'speak'
+    if (next === 'again') words = said ?? say.tryAgain()
     else if (next === 'hint') {
       setStage((s) => (s === 'shown' ? s : 'hint'))
-      words = step?.type === 'choose' && step.hint ? step.hint : say.hint()
+      words = step?.type === 'choose' && step.hint ? step.hint : speaking ? (said ?? say.hint()) : say.hint()
     } else {
       setStage('shown')
-      words = say.shown()
+      words = speaking ? sayHeard.together() : say.shown()
     }
     setLine(words)
-    void speak(words, audio)
+    // Speaking: say the word again so the child can copy it.
+    void speak(words, audio).then(() => (step?.type === 'speak' ? speak(step.expect, audio) : undefined))
   }
 
   const onDone = useCallback(() => {
@@ -202,7 +206,7 @@ export function Player({ lesson, world, previousStars, hasNext, onResult, onExit
         </View>
 
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 16, paddingBottom: 24 }}>
-          {step ? <StepView key={`${round}-${index}`} step={step} stage={stage} audio={audio} tone={world.tone} onRight={onRight} onWrong={onWrong} onDone={onDone} /> : null}
+          {step ? <StepView key={`${round}-${index}`} step={step} stage={stage} audio={audio} tone={world.tone} onRight={onRight} onWrong={onWrong} onDone={onDone} scoring={!!lesson.scoring} learnerId={learnerId} /> : null}
         </ScrollView>
 
         {/* The guide reacts at the bottom; "Next" on the right when the step is read/watched. */}

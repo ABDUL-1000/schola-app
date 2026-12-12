@@ -38,6 +38,18 @@ export default function ParentHome() {
         </View>
       </Pressable>
 
+      {/* Grown-up side of Learn: progress reports and plans. */}
+      <Card onPress={() => router.push('/parent/learning')} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+        <Ionicons name="school-outline" size={26} color={c.primary} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt weight="semibold">Learning progress &amp; plans</Txt>
+          <Txt variant="small" tone="muted">
+            See how each child is doing, and open every lesson with a plan.
+          </Txt>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={c.muted} />
+      </Card>
+
       <Txt variant="subtitle" weight="semibold" style={{ marginTop: space(2) }}>
         My children
       </Txt>

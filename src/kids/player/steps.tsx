@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, Image, PanResponder, Pressable, View, useWindowDimensions } from 'react-native'
 import Svg, { Polyline } from 'react-native-svg'
 import { Ionicons } from '@expo/vector-icons'
 import { KidText, Raised } from '../ui'
 import { kidColors, kidFonts, kidRadius, kidShadow } from '../theme'
 import type { Tone } from '../theme'
-import { buildTiles, isPictureLink, shuffle, wordsOf } from '../engine'
+import { buildTiles, isPictureLink, judgeSpeech, sayHeard, shuffle, wordsOf } from '../engine'
 import type { Step } from '../engine'
 import { buzz, speak } from '../voice'
+import { canListen, listen } from '../listen'
 
 /**
  * One screen per step type. The player (player.tsx) decides what happens after a right or
@@ -24,9 +25,14 @@ interface Props<T extends Step['type']> {
   stage: Stage
   audio: Record<string, string>
   tone: Tone
-  onRight: () => void
-  onWrong: () => void
+  /** Right answer; `line` replaces the usual praise. */
+  onRight: (line?: string) => void
+  /** Wrong answer; `line` replaces the usual "try again". */
+  onWrong: (line?: string) => void
   onDone: () => void
+  /** The server can score speech (Azure). */
+  scoring: boolean
+  learnerId: string
 }
 
 const hear = (text: string | undefined, audio: Record<string, string>) => void speak(text, audio)
@@ -338,7 +344,7 @@ function BuildStep({ step, stage, audio, tone, onRight, onWrong }: Props<'build'
       buzz.tap()
       if (now.length === word.length) {
         setTimeout(() => {
-          void speak(step.word, audio).then(onRight)
+          void speak(step.word, audio).then(() => onRight())
         }, 500)
       }
     } else {
@@ -416,7 +422,7 @@ function TraceStep({ step, audio, tone, onDone }: Props<'trace'>) {
     <View style={{ alignItems: 'center', gap: 16 }}>
       <Prompt text={step.prompt} audio={audio} />
       <View style={[{ width: size, height: size, backgroundColor: kidColors.white, borderRadius: kidRadius.xl, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, kidShadow]}>
-        <KidText weight="bold" color={kidColors.locked} style={{ fontSize: size * (small ? 1.1 : 0.78), lineHeight: size * (small ? 1.1 : 0.95), fontFamily: kidFonts.bold }}>
+        <KidText weight="bold" color={kidColors.locked} style={{ fontSize: size * (small ? 1.1 : [...step.letter].length > 1 ? 0.58 : 0.78), lineHeight: size * (small ? 1.1 : 0.95), fontFamily: kidFonts.bold }}>
           {step.letter}
         </KidText>
         <View {...responder.panHandlers} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}>
@@ -435,11 +441,46 @@ function TraceStep({ step, audio, tone, onDone }: Props<'trace'>) {
   )
 }
 
-// ── speak: hear a word, then say it out loud ─────────────
-// Phase 3 turns on listening; for now the child says it and taps the button.
-function SpeakStep({ step, audio, tone, onDone }: Props<'speak'>) {
+// ── speak: hear a word, then say it out loud; the app listens ──
+function SpeakStep({ step, stage, audio, tone, onRight, onWrong, onDone, scoring, learnerId }: Props<'speak'>) {
   const { short } = useBox()
+  // checking → ready ⇄ listening → (reaction); "tap" = listening can't work here: "I said it!" button.
+  const [mode, setMode] = useState<'checking' | 'ready' | 'listening' | 'tap'>('checking')
+  const [level, setLevel] = useState(0)
   const [said, setSaid] = useState(false)
+  const session = useRef<ReturnType<typeof listen> | null>(null)
+  const done = stage === 'right'
+
+  useEffect(() => {
+    let live = true
+    void canListen().then((r) => live && setMode(r === 'yes' ? 'ready' : 'tap'))
+    return () => {
+      live = false
+      session.current?.cancel()
+    }
+  }, [])
+
+  const go = async () => {
+    if (done) return
+    if (mode === 'listening') return session.current?.stop()
+    if (mode !== 'ready') return
+    setMode('listening')
+    const s = listen({ expect: step.expect, scoring, learnerId, onLevel: setLevel })
+    session.current = s
+    const heard = await s.done
+    session.current = null
+    setLevel(0)
+    if (heard.by === 'none') return setMode('tap')
+    setMode('ready')
+    const v = judgeSpeech(step.expect, heard)
+    if (v === 'great') onRight(sayHeard.great())
+    else onWrong(sayHeard[v]())
+  }
+
+  // After 3 tries (or when listening can't work) the child says it with the guide and taps.
+  const tapMode = mode === 'tap' || stage === 'shown'
+  const listening = mode === 'listening'
+
   return (
     <View style={{ alignItems: 'center', gap: 20 }}>
       <Prompt text={step.prompt} audio={audio} />
@@ -450,22 +491,39 @@ function SpeakStep({ step, audio, tone, onDone }: Props<'speak'>) {
         </KidText>
         <Ionicons name="volume-high" size={26} color={kidColors.oceanDepth} />
       </Pressable>
-      <Raised
-        color={said ? 'leaf' : tone}
-        radius={60}
-        onPress={() => {
-          if (said) return
-          setSaid(true)
-          onDone()
-        }}
-        label="I said it"
-        faceStyle={{ paddingHorizontal: 28, height: 72, flexDirection: 'row', gap: 10 }}
-      >
-        <Ionicons name={said ? 'checkmark' : 'mic'} size={32} color={kidColors.white} />
-        <KidText size="subtitle" weight="bold" color={kidColors.white}>
-          {said ? 'Great talking!' : 'I said it!'}
-        </KidText>
-      </Raised>
+
+      {tapMode ? (
+        <Raised
+          color={said || done ? 'leaf' : tone}
+          radius={60}
+          onPress={() => {
+            if (said || done) return
+            setSaid(true)
+            if (stage === 'shown') onRight('Great talking!')
+            else onDone()
+          }}
+          label="I said it"
+          faceStyle={{ paddingHorizontal: 28, height: 72, flexDirection: 'row', gap: 10 }}
+        >
+          <Ionicons name={said || done ? 'checkmark' : 'mic'} size={32} color={kidColors.white} />
+          <KidText size="subtitle" weight="bold" color={kidColors.white}>
+            {said || done ? 'Great talking!' : 'I said it!'}
+          </KidText>
+        </Raised>
+      ) : (
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <View style={{ width: 150, height: 150, alignItems: 'center', justifyContent: 'center' }}>
+            {/* The ring grows with the child's voice while listening. */}
+            {listening ? <View pointerEvents="none" style={{ position: 'absolute', width: 120 + level * 30, height: 120 + level * 30, borderRadius: 90, backgroundColor: kidColors[tone], opacity: 0.25 }} /> : null}
+            <Raised color={done ? 'leaf' : listening ? 'coral' : tone} radius={60} onPress={mode === 'checking' || done ? undefined : () => void go()} label={listening ? 'Listening. Tap when you are done' : 'Tap and say it'} faceStyle={{ width: 110, height: 104 }}>
+              <Ionicons name={done ? 'checkmark' : listening ? 'ear' : 'mic'} size={52} color={kidColors.white} />
+            </Raised>
+          </View>
+          <KidText weight="bold" color={kidColors.inkSoft}>
+            {done ? 'You said it!' : mode === 'checking' ? 'Getting ready…' : listening ? "I'm listening…" : 'Tap the mic and say it'}
+          </KidText>
+        </View>
+      )}
     </View>
   )
 }

@@ -170,3 +170,48 @@ export function useRefreshLearn() {
 /** Every lesson in a world, in order (a world can have more than one course). */
 export const lessonsInWorld = (catalog: Catalog | undefined, world: string) =>
   (catalog?.courses ?? []).filter((c) => c.world === world).flatMap((c) => c.units.flatMap((u) => u.lessons))
+
+// ── Plans and reports (parent screens) ──────────────────────
+export type PlanTrack = 'KIDS' | 'STUDENT'
+export type PlanPeriod = 'MONTH' | 'TERM'
+export interface PlansOverview {
+  prices: Record<PlanTrack, { onSale: boolean; MONTH: number; TERM: number }> & { familyDiscountPercent: number; days: Record<PlanPeriod, number> }
+  free: { kidsLessonsPerWorld: number; kidsStorybooks: number; studentLessonsPerSubject: number }
+  learners: { id: string; name: string; avatar: string | null; fromSchool: boolean; until: Record<PlanTrack, string | null> }[]
+  history: { reference: string; track: PlanTrack; period: PlanPeriod; amount: number; children: string[]; status: 'PENDING' | 'SUCCESSFUL' | 'REJECTED'; date: string }[]
+}
+export interface PlanQuote {
+  track: PlanTrack
+  period: PlanPeriod
+  items: { learnerId: string; name: string; price: number }[]
+  total: number
+  days: number
+  discountPercent: number
+}
+export interface PlanChoice {
+  track: PlanTrack
+  period: PlanPeriod
+  learnerIds: string[]
+}
+export interface PaymentCheck {
+  status: 'SUCCESSFUL' | 'PENDING' | 'FAILED'
+  message: string
+}
+export interface LearnReport {
+  learner: { id: string; name: string; avatar: string | null }
+  totals: { stars: number; lessons: number; streak: number; stickers: number; allStickers: number }
+  plan: Record<PlanTrack, string | null>
+  week: { lessonsPlayed: number; newLessonsCompleted: number; minutes: number; starsEarned: number; daysActive: number; recent: { title: string; stars: number; at: string }[] }
+  courses: { id: string; title: string; completed: number; total: number; stars: number }[]
+  needsPractice: { skill: string; misses: number }[]
+}
+
+export function usePlans() {
+  return useQuery({ queryKey: ['learn', 'plans'], queryFn: () => get<PlansOverview>('/guardian/learning/plans') })
+}
+export const quotePlan = (c: PlanChoice) => post<PlanQuote>('/guardian/learning/plans/quote', c)
+export const payPlan = (c: PlanChoice & { callbackUrl?: string }) => post<{ free: boolean; reference: string | null; amount: number; authorizationUrl: string | null }>('/guardian/learning/plans/pay', c)
+export const checkPayment = (reference: string) => post<PaymentCheck>('/guardian/learning/plans/verify', { reference })
+export function useReport(learnerId: string | null | undefined) {
+  return useQuery({ queryKey: ['learn', 'report', learnerId], enabled: !!learnerId, queryFn: () => get<LearnReport>(`${base()}/report`, { learnerId }) })
+}
