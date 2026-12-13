@@ -1,4 +1,5 @@
-import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition'
+import { requireOptionalNativeModule } from 'expo'
+import type { ExpoSpeechRecognitionModule as SpeechModule } from 'expo-speech-recognition'
 import NetInfo from '@react-native-community/netinfo'
 import { File } from 'expo-file-system'
 import { api } from '@/core/api'
@@ -17,6 +18,12 @@ import { stopSpeaking } from './voice'
  * falls back to the "I said it!" button.
  */
 
+/**
+ * The speech module, loaded only if this build has it. Expo Go doesn't (it needs a
+ * development build), so there it's null and "say it" steps use the "I said it!" button.
+ */
+const Speech = requireOptionalNativeModule<typeof SpeechModule>('ExpoSpeechRecognition')
+
 const base = () => (getSession()?.role === 'STUDENT' ? '/student/learning' : '/guardian/learning')
 const LANG = 'en-GB'
 const BROKEN = ['network', 'not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture', 'busy']
@@ -24,11 +31,12 @@ const BROKEN = ['network', 'not-allowed', 'service-not-allowed', 'language-not-s
 export type ListenReady = 'yes' | 'no-permission' | 'unavailable'
 
 export async function canListen(): Promise<ListenReady> {
+  if (!Speech) return 'unavailable'
   try {
-    const rec = ExpoSpeechRecognitionModule.isRecognitionAvailable()
-    const wav = ExpoSpeechRecognitionModule.supportsRecording()
+    const rec = Speech.isRecognitionAvailable()
+    const wav = Speech.supportsRecording()
     if (!rec && !wav) return 'unavailable'
-    const p = await ExpoSpeechRecognitionModule.requestPermissionsAsync()
+    const p = await Speech.requestPermissionsAsync()
     return p.granted ? 'yes' : 'no-permission'
   } catch {
     return 'unavailable'
@@ -40,6 +48,7 @@ export async function canListen(): Promise<ListenReady> {
  * `onLevel` gets the loudness 0–1 for the listening animation.
  */
 export function listen({ expect, scoring, learnerId, onLevel }: { expect: string; scoring: boolean; learnerId: string; onLevel?: (v: number) => void }) {
+  if (!Speech) return { done: Promise.resolve<Hearing>({ by: 'none' }), stop: () => {}, cancel: () => {} }
   let finish: (h: Hearing) => void = () => {}
   const done = new Promise<Hearing>((r) => (finish = r))
   const guesses = new Set<string>()
@@ -78,12 +87,12 @@ export function listen({ expect, scoring, learnerId, onLevel }: { expect: string
   }
 
   subs.push(
-    ExpoSpeechRecognitionModule.addListener('result', (e) => e.results.forEach((r) => r.transcript && guesses.add(r.transcript))),
-    ExpoSpeechRecognitionModule.addListener('audioend', (e) => {
+    Speech.addListener('result', (e) => e.results.forEach((r) => r.transcript && guesses.add(r.transcript))),
+    Speech.addListener('audioend', (e) => {
       if (e.uri) wav = e.uri
     }),
-    ExpoSpeechRecognitionModule.addListener('volumechange', (e) => onLevel?.(Math.max(0, Math.min(1, e.value / 10)))),
-    ExpoSpeechRecognitionModule.addListener('error', (e) => {
+    Speech.addListener('volumechange', (e) => onLevel?.(Math.max(0, Math.min(1, e.value / 10)))),
+    Speech.addListener('error', (e) => {
       // Listening can't work here (offline without on-device recognition, mic busy, no permission):
       // the step switches to the "I said it!" button. "no-speech" / "no-match" end normally
       // instead: Azure may still hear a sound the recognizer didn't.
@@ -96,12 +105,12 @@ export function listen({ expect, scoring, learnerId, onLevel }: { expect: string
       }
       setTimeout(() => void end(), 400)
     }),
-    ExpoSpeechRecognitionModule.addListener('end', () => setTimeout(() => void end(), 200)),
+    Speech.addListener('end', () => setTimeout(() => void end(), 200)),
   )
 
   stopSpeaking()
-  const canSave = scoring && ExpoSpeechRecognitionModule.supportsRecording()
-  ExpoSpeechRecognitionModule.start({
+  const canSave = scoring && Speech.supportsRecording()
+  Speech.start({
     lang: LANG,
     interimResults: false,
     maxAlternatives: 5,
@@ -111,18 +120,18 @@ export function listen({ expect, scoring, learnerId, onLevel }: { expect: string
     recordingOptions: canSave ? { persist: true, outputSampleRate: 16000, outputEncoding: 'pcmFormatInt16' } : undefined,
     androidIntentOptions: { EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 1200 },
   })
-  const cap = setTimeout(() => ExpoSpeechRecognitionModule.stop(), 7000)
+  const cap = setTimeout(() => Speech.stop(), 7000)
 
   return {
     done,
     /** Stop listening now and use what was heard so far. */
-    stop: () => ExpoSpeechRecognitionModule.stop(),
+    stop: () => Speech.stop(),
     /** Throw it away (leaving the step). */
     cancel: () => {
       ended = true
       clearTimeout(cap)
       subs.forEach((s) => s.remove())
-      ExpoSpeechRecognitionModule.abort()
+      Speech.abort()
     },
   }
 }
