@@ -14,6 +14,7 @@ export function BrandSplash({ ready }: { ready: boolean }) {
   const [cover] = useState(() => new Animated.Value(0)) // 0 closed → 1 swung open
   const [pages] = useState(() => new Animated.Value(0)) // 0 resting → 1 lifted
   const [word] = useState(() => new Animated.Value(0)) // "schola" text in
+  const [tag] = useState(() => new Animated.Value(0)) // the label under it
   const [leave] = useState(() => new Animated.Value(0)) // 1 = faded out
   const intro = useRef<Promise<void> | null>(null)
   const [reduceMotion, setReduceMotion] = useState(false)
@@ -33,20 +34,24 @@ export function BrandSplash({ ready }: { ready: boolean }) {
           setReduceMotion(reduce)
           if (reduce) {
             word.setValue(1)
+            tag.setValue(1)
             resolve()
             return
           }
           Animated.sequence([
-            Animated.delay(120),
+            // Slower, calmer intro (about 3.5 s in all) so people can take the brand in.
+            Animated.delay(400),
             Animated.parallel([
-              Animated.timing(cover, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-              Animated.timing(pages, { toValue: 1, duration: 420, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
+              Animated.timing(cover, { toValue: 1, duration: 850, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+              Animated.timing(pages, { toValue: 1, duration: 850, easing: Easing.out(Easing.back(1.6)), useNativeDriver: true }),
             ]),
+            Animated.delay(250),
             Animated.parallel([
-              Animated.spring(cover, { toValue: 0, friction: 5, tension: 70, useNativeDriver: true }),
-              Animated.spring(pages, { toValue: 0, friction: 6, tension: 60, useNativeDriver: true }),
-              Animated.timing(word, { toValue: 1, duration: 480, delay: 120, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+              Animated.spring(cover, { toValue: 0, friction: 7, tension: 28, useNativeDriver: true }),
+              Animated.spring(pages, { toValue: 0, friction: 7, tension: 26, useNativeDriver: true }),
+              Animated.timing(word, { toValue: 1, duration: 800, delay: 250, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
             ]),
+            Animated.timing(tag, { toValue: 1, duration: 500, easing: Easing.out(Easing.quad), useNativeDriver: true }),
           ]).start(() => resolve())
         }),
     )
@@ -59,7 +64,7 @@ export function BrandSplash({ ready }: { ready: boolean }) {
     const wait = intro.current ?? Promise.resolve()
     void wait.then(() => {
       if (cancelled) return
-      Animated.timing(leave, { toValue: 1, duration: reduceMotion ? 200 : 380, delay: reduceMotion ? 0 : 250, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => setDone(true))
+      Animated.timing(leave, { toValue: 1, duration: reduceMotion ? 200 : 600, delay: reduceMotion ? 0 : 700, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => setDone(true))
     })
     return () => {
       cancelled = true
@@ -92,7 +97,7 @@ export function BrandSplash({ ready }: { ready: boolean }) {
       <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
         <View style={{ alignItems: 'center', transform: [{ translateY: markH / 2 + 40 }] }}>
         <Animated.Text style={[styles.word, { opacity: word, transform: [{ translateY: wordRise }] }]}>schola</Animated.Text>
-        <Animated.Text style={[styles.tag, { opacity: word }]}>STAFF</Animated.Text>
+        <Animated.Text style={[styles.tag, { opacity: tag }]}>PARENTS · STUDENTS</Animated.Text>
         </View>
       </View>
     </Animated.View>

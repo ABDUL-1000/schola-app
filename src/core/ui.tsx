@@ -166,3 +166,54 @@ export function Notice({ text, tone = 'warning' }: { text: string; tone?: 'warni
 }
 
 const styles = StyleSheet.create({ center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 } })
+
+/** Top of an inner screen: back arrow, title, and an optional action on the right. */
+export function PageHeader({ title, subtitle, right, onBack }: { title: string; subtitle?: string; right?: ReactNode; onBack?: () => void }) {
+  const c = useColors()
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginBottom: space(1) }}>
+      {onBack ? (
+        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}>
+          <Ionicons name="chevron-back" size={26} color={c.text} />
+        </Pressable>
+      ) : null}
+      <View style={{ flex: 1 }}>
+        <Txt variant="display" weight="semibold" numberOfLines={1}>
+          {title}
+        </Txt>
+        {subtitle ? (
+          <Txt tone="muted" numberOfLines={1}>
+            {subtitle}
+          </Txt>
+        ) : null}
+      </View>
+      {right}
+    </View>
+  )
+}
+
+/** A tappable row with an icon, a title, an optional line under it, and a chevron. */
+export function RowLink({ icon, title, text, onPress, tone = 'primary', right }: { icon: keyof typeof Ionicons.glyphMap; title: string; text?: string; onPress: () => void; tone?: 'primary' | 'success' | 'warning' | 'danger'; right?: ReactNode }) {
+  const c = useColors()
+  const soft = { primary: c.primarySoft, success: c.successSoft, warning: c.warningSoft, danger: c.dangerSoft }[tone]
+  return (
+    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+      <View style={{ width: 40, height: 40, borderRadius: radius.md, backgroundColor: soft, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={22} color={c[tone]} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt weight="semibold">{title}</Txt>
+        {text ? (
+          <Txt variant="small" tone="muted" numberOfLines={2}>
+            {text}
+          </Txt>
+        ) : null}
+      </View>
+      {right}
+      <Ionicons name="chevron-forward" size={18} color={c.muted} />
+    </Card>
+  )
+}
+
+/** "₦12,500" (kobo shown only when there are any). */
+export const naira = (n: number | null | undefined) => `₦${Number(n || 0).toLocaleString('en-NG', { maximumFractionDigits: 2 })}`

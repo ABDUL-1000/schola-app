@@ -13,6 +13,10 @@ export interface Child {
   placement: string | null
   school: { id: string; schoolName: string; logo: string | null; institutionType: string | null } | null
   relationship: string | null
+  /** School fees still owed (naira). */
+  feesOwed?: number
+  /** University / polytechnic student (results work differently). */
+  tertiary?: boolean
 }
 
 export const childName = (c: Child) => c.fullname || [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Your child'

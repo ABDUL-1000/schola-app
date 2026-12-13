@@ -53,10 +53,19 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://api.schola.com.ng/api/v1"
+      "apiUrl": "https://api.schola.com.ng/api/v1",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fb4d82d2-bb9e-4db0-8ab5-3106fec338eb"
+      }
     },
     "runtimeVersion": {
       "policy": "fingerprint"
-    }
+    },
+    "owner": "abdul-1000"
   }
 }

@@ -77,9 +77,6 @@ export default function ParentLearning() {
   return (
     <Screen refreshing={plans.isRefetching} onRefresh={() => void qc.invalidateQueries({ queryKey: ['learn'] })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/parent'))} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}>
-          <Ionicons name="chevron-back" size={24} color={c.text} />
-        </Pressable>
         <Txt variant="display" weight="semibold" style={{ flex: 1 }}>
           Learning
         </Txt>

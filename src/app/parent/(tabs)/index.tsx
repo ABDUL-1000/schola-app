@@ -1,14 +1,15 @@
 import { Pressable, View } from 'react-native'
 import { router } from 'expo-router'
+import type { Href } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { errorText } from '@/core/api'
-import { Card, Empty, Loading, Notice, Screen, Txt, useColors } from '@/core/ui'
+import { Badge, Button, Card, Empty, Loading, Notice, Screen, Txt, naira, useColors } from '@/core/ui'
 import { radius, space } from '@/core/theme'
 import { AccountBar } from '@/features/account-bar'
 import { Avatar } from '@/features/avatar'
 import { childName, useChildren } from '@/features/parent/children'
 
-/** Parent dashboard: linked children, and the entry to Kids mode. */
+/** Parent dashboard: linked children (tap for attendance, results, fees, ID card), and Kids mode. */
 export default function ParentHome() {
   const c = useColors()
   const children = useChildren()
@@ -50,18 +51,21 @@ export default function ParentHome() {
         <Ionicons name="chevron-forward" size={18} color={c.muted} />
       </Card>
 
-      <Txt variant="subtitle" weight="semibold" style={{ marginTop: space(2) }}>
-        My children
-      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space(2) }}>
+        <Txt variant="subtitle" weight="semibold" style={{ flex: 1 }}>
+          My children
+        </Txt>
+        <Button title="Link a child" variant="ghost" icon={<Ionicons name="add" size={18} color={c.primary} />} onPress={() => router.push('/parent/link')} />
+      </View>
       {children.isLoading ? (
         <Loading />
       ) : children.error ? (
         <Notice tone="danger" text={errorText(children.error, 'Could not load your children')} />
       ) : !children.data?.length ? (
-        <Empty icon={<Ionicons name="people-outline" size={36} color={c.muted} />} title="No children linked yet" text="When your child's school adds you as a parent, they'll appear here." />
+        <Empty icon={<Ionicons name="people-outline" size={36} color={c.muted} />} title="No children linked yet" text="Ask the school for your child's link code, then tap Link a child." />
       ) : (
         children.data.map((child) => (
-          <Card key={child.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+          <Card key={child.id} onPress={() => router.push(`/parent/child/${child.id}?name=${encodeURIComponent(childName(child))}` as Href)} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
             <Avatar name={childName(child)} uri={child.profileImage} size={48} />
             <View style={{ flex: 1, gap: 2 }}>
               <Txt weight="semibold" numberOfLines={1}>
@@ -70,7 +74,9 @@ export default function ParentHome() {
               <Txt variant="small" tone="muted" numberOfLines={1}>
                 {[child.placement, child.school?.schoolName].filter(Boolean).join(' · ') || 'Schola learner'}
               </Txt>
+              {child.feesOwed ? <Badge label={`${naira(child.feesOwed)} fees owed`} tone="warning" /> : null}
             </View>
+            <Ionicons name="chevron-forward" size={18} color={c.muted} />
           </Card>
         ))
       )}

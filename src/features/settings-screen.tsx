@@ -1,0 +1,67 @@
+import { useState } from 'react'
+import { Alert, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { api, errorText } from '@/core/api'
+import { useAuth } from '@/core/auth'
+import { Button, Card, Notice, PageHeader, PasswordField, Screen, Txt, useColors } from '@/core/ui'
+import { space } from '@/core/theme'
+import { Avatar } from './avatar'
+
+/** Account settings for parents and students: who's signed in, change password, sign out. */
+export function SettingsScreen() {
+  const c = useColors()
+  const { session, signOut } = useAuth()
+  const [oldPassword, setOld] = useState('')
+  const [newPassword, setNew] = useState('')
+  const [again, setAgain] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
+  const student = session?.role === 'STUDENT'
+
+  const change = async () => {
+    setMsg(null)
+    if (newPassword.length < 8) return setMsg({ tone: 'danger', text: 'Use at least 8 characters for the new password.' })
+    if (newPassword !== again) return setMsg({ tone: 'danger', text: "The new passwords don't match." })
+    setBusy(true)
+    try {
+      await api.patch(student ? '/student/auth/password/change' : '/guardian/auth/password/change', { oldPassword, newPassword })
+      setOld('')
+      setNew('')
+      setAgain('')
+      setMsg({ tone: 'success', text: 'Password changed.' })
+    } catch (e) {
+      setMsg({ tone: 'danger', text: errorText(e, "Couldn't change the password") })
+    }
+    setBusy(false)
+  }
+
+  const confirmSignOut = () =>
+    Alert.alert('Sign out?', 'You can sign in again any time.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
+    ])
+
+  return (
+    <Screen>
+      <PageHeader title="Settings" />
+      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+        <Avatar name={session?.user.name ?? ''} uri={session?.user.photo} size={52} />
+        <View style={{ flex: 1 }}>
+          <Txt variant="title">{session?.user.name}</Txt>
+          <Txt tone="muted">{session?.user.email ?? (student ? 'Student' : 'Parent')}</Txt>
+        </View>
+      </Card>
+
+      <Card>
+        <Txt variant="title">Change password</Txt>
+        <PasswordField label="Current password" value={oldPassword} onChangeText={setOld} textContentType="password" />
+        <PasswordField label="New password" value={newPassword} onChangeText={setNew} textContentType="newPassword" />
+        <PasswordField label="New password again" value={again} onChangeText={setAgain} textContentType="newPassword" />
+        {msg ? <Notice tone={msg.tone} text={msg.text} /> : null}
+        <Button title="Change password" loading={busy} disabled={!oldPassword || !newPassword || !again} onPress={() => void change()} />
+      </Card>
+
+      <Button title="Sign out" variant="danger" icon={<Ionicons name="log-out-outline" size={18} color={c.white} />} onPress={confirmSignOut} />
+    </Screen>
+  )
+}
