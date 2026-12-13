@@ -17,6 +17,7 @@ import { AuthProvider, useAuth } from '@/core/auth'
 import { colors, darkColors } from '@/core/theme'
 import { loadTheme } from '@/core/appearance'
 import { BrandSplash } from '@/features/brand-splash'
+import { AppUpdates } from '@/core/app-updates'
 
 void SplashScreen.preventAutoHideAsync()
 // Light / dark / same as phone.
@@ -79,6 +80,7 @@ function Navigator() {
           </Stack>
         </>
       ) : null}
+      {status !== 'loading' ? <AppUpdates /> : null}
       <BrandSplash ready={status !== 'loading'} />
     </>
   )

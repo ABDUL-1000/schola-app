@@ -66,6 +66,11 @@
     "runtimeVersion": {
       "policy": "fingerprint"
     },
+    "updates": {
+      "url": "https://u.expo.dev/fb4d82d2-bb9e-4db0-8ab5-3106fec338eb",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "owner": "abdul-1000"
   }
 }
