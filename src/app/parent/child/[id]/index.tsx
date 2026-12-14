@@ -1,5 +1,6 @@
 import { View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
+import { allows, useChildModules } from '@/features/school/modules'
 import { Ionicons } from '@expo/vector-icons'
 import { errorText } from '@/core/api'
 import { Badge, Card, Loading, Notice, PageHeader, RowLink, Screen, Txt, naira, useColors } from '@/core/ui'
@@ -27,6 +28,8 @@ export default function ChildScreen() {
   const dot = { PRESENT: c.success, LATE: c.warning, ABSENT: c.danger, EXCUSED: c.muted }
   const refresh = () => void Promise.all([overview.refetch(), attendance.refetch(), bills.refetch(), results.refetch()])
   const params = { id, name }
+  // Things the child's school plan leaves out are hidden.
+  const has = allows(useChildModules(id).data)
 
   return (
     <Screen refreshing={overview.isRefetching} onRefresh={refresh}>
@@ -158,7 +161,9 @@ export default function ChildScreen() {
         onPress={() => router.push({ pathname: '/parent/child/[id]/fees', params })}
       />
       <RowLink icon="document-text-outline" title="Results" text="Report cards for every term. Download as PDF." onPress={() => router.push({ pathname: '/parent/child/[id]/results', params })} />
-      <RowLink icon="card-outline" title="ID card" text="Their school ID card, front and back." onPress={() => router.push({ pathname: '/parent/child/[id]/id-card', params })} />
+      {has('documents') && (
+        <RowLink icon="card-outline" title="ID card" text="Their school ID card, front and back." onPress={() => router.push({ pathname: '/parent/child/[id]/id-card', params })} />
+      )}
     </Screen>
   )
 }
