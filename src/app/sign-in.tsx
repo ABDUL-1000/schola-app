@@ -21,10 +21,12 @@ export default function SignIn() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Two schools use this number (and the password matched both): the student picks theirs.
+  const [schools, setSchools] = useState<Array<{ id: string; name: string }> | null>(null)
   const student = role === 'STUDENT'
   const choice = CHOICES.find((x) => x.role === role)!
 
-  const submit = async () => {
+  const submit = async (schoolId?: string) => {
     if (!identifier.trim() || !password) {
       setError(student ? 'Enter your email or registration number, and your password.' : 'Enter your email and password.')
       return
@@ -32,8 +34,14 @@ export default function SignIn() {
     setBusy(true)
     setError(null)
     try {
-      await signIn(role, identifier, password)
+      await signIn(role, identifier, password, schoolId)
     } catch (e) {
+      const pick = (e as { response?: { data?: { data?: { chooseSchool?: boolean; schools?: Array<{ id: string; name: string }> } } } }).response?.data?.data
+      if (pick?.chooseSchool && pick.schools?.length) {
+        setSchools(pick.schools)
+        setError('More than one school uses this number. Choose your school.')
+        return
+      }
       // The server's own reason, e.g. "Invalid login credentials".
       setError(errorText(e, 'Could not sign in'))
     } finally {
@@ -89,7 +97,10 @@ export default function SignIn() {
           <Field
             label={student ? 'Email or registration number' : 'Email'}
             value={identifier}
-            onChangeText={setIdentifier}
+            onChangeText={(v) => {
+              setIdentifier(v)
+              setSchools(null)
+            }}
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete={student ? 'username' : 'email'}
@@ -99,6 +110,9 @@ export default function SignIn() {
           />
           <PasswordField label="Password" value={password} onChangeText={setPassword} autoComplete="password" textContentType="password" placeholder="••••••••" onSubmitEditing={() => void submit()} />
           {error ? <Notice tone="danger" text={error} /> : null}
+          {student && schools
+            ? schools.map((s) => <Button key={s.id} title={s.name} variant="outline" icon={<Ionicons name="school-outline" size={18} color={c.text} />} onPress={() => void submit(s.id)} loading={busy} />)
+            : null}
           <Button title="Sign in" onPress={() => void submit()} loading={busy} />
         </Card>
         <Txt variant="small" tone="muted" style={{ textAlign: 'center', marginTop: space(4) }}>

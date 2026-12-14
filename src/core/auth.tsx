@@ -18,7 +18,8 @@ interface AuthValue {
   status: Status
   session: Session | null
   role: Role | null
-  signIn: (role: Role, identifier: string, password: string) => Promise<void>
+  /** `schoolId`: only when two schools share a student's number and password (they picked theirs). */
+  signIn: (role: Role, identifier: string, password: string, schoolId?: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -54,9 +55,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove()
   }, [])
 
-  const signIn = useCallback(async (role: Role, identifier: string, password: string) => {
+  const signIn = useCallback(async (role: Role, identifier: string, password: string, schoolId?: string) => {
     const portal = portalFor(role)
-    const res = await api.post(portal.loginPath, portal.loginBody(identifier, password))
+    const res = await api.post(portal.loginPath, { ...portal.loginBody(identifier, password), ...(schoolId ? { schoolId } : {}) })
     const s = portal.readLogin(res.data.data)
     await saveSession({ role, ...s })
     setStatus('signedIn')
