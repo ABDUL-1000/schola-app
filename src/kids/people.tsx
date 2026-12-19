@@ -7,6 +7,7 @@ import type { MascotName } from './mascots'
 import { kidColors, kidRadius, kidShadow } from './theme'
 import type { Tone } from './theme'
 
+import { tr } from '@/core/i18n'
 /** Avatars a child can pick (same list as the server). The guides, or a colour with their initial. */
 export const AVATARS = ['tobi', 'kiki', 'ada', 'sun', 'leaf', 'coral', 'grape', 'ocean', 'berry'] as const
 const GUIDES: string[] = ['tobi', 'kiki', 'ada']
@@ -93,14 +94,14 @@ export function ParentGate({ open, onPass, onClose }: { open: boolean; onPass: (
         <Pressable onPress={() => {}} style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.lg, padding: 22, gap: 14, width: 320, alignItems: 'center' }, kidShadow]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Ionicons name="lock-closed" size={20} color={kidColors.inkSoft} />
-            <KidText weight="bold">Grown-ups only</KidText>
+            <KidText weight="bold">{tr('Grown-ups only')}</KidText>
           </View>
           <KidText size="title" weight="bold">
             {sum.a} + {sum.b} = {typed || '?'}
           </KidText>
           {wrong ? (
             <KidText size="small" color={kidColors.coralDepth}>
-              Not quite. Try this one.
+              {tr('Not quite. Try this one.')}
             </KidText>
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center', width: 260 }}>
@@ -114,7 +115,7 @@ export function ParentGate({ open, onPass, onClose }: { open: boolean; onPass: (
           </View>
           <Pressable onPress={close} accessibilityRole="button" hitSlop={10}>
             <KidText size="small" color={kidColors.inkSoft}>
-              Cancel
+              {tr('Cancel')}
             </KidText>
           </Pressable>
         </Pressable>

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { DEPTH, kidColors, kidFonts, kidRadius, kidShadow, kidSize, tone } from './theme'
 import type { Tone } from './theme'
 
+import { tr } from '@/core/i18n'
 /** Kids mode building blocks: chunky raised buttons, big round text, speech bubbles. */
 
 export function KidText({ children, size = 'body', weight = 'semibold', color = kidColors.ink, style, center }: { children: ReactNode; size?: keyof typeof kidSize; weight?: keyof typeof kidFonts; color?: string; style?: StyleProp<TextStyle>; center?: boolean }) {
@@ -45,7 +46,7 @@ export function KidButton({ title, onPress, color = 'leaf', icon }: { title: str
 /** Round back button for the top corner. */
 export function BackButton({ onPress }: { onPress: () => void }) {
   return (
-    <Raised color="locked" onPress={onPress} radius={kidRadius.pill} label="Go back" faceStyle={{ width: 56, height: 56, backgroundColor: kidColors.white }}>
+    <Raised color="locked" onPress={onPress} radius={kidRadius.pill} label={tr('Go back')} faceStyle={{ width: 56, height: 56, backgroundColor: kidColors.white }}>
       <Ionicons name="arrow-back" size={28} color={kidColors.ink} />
     </Raised>
   )

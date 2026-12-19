@@ -14,6 +14,7 @@ import { useLearner } from '@/kids/learner'
 import { kidColors } from '@/kids/theme'
 import { speak } from '@/kids/voice'
 
+import { tr } from '@/core/i18n'
 /** One world's map: the winding path of real lessons, with the next one bouncing. */
 export default function WorldScreen() {
   const { world: key } = useLocalSearchParams<{ world: string }>()
@@ -87,7 +88,7 @@ export default function WorldScreen() {
           <Bubble text={said} side="left" />
           {askGrownUp ? (
             <View style={{ marginTop: 10, width: 300, maxWidth: '100%' }}>
-              <KidButton title="Grown-ups: open all lessons" color="sun" icon="key" onPress={() => setGate(true)} />
+              <KidButton title={tr('Grown-ups: open all lessons')} color="sun" icon="key" onPress={() => setGate(true)} />
             </View>
           ) : null}
         </View>
@@ -95,7 +96,7 @@ export default function WorldScreen() {
           <ActivityIndicator size="large" color={kidColors.white} style={{ marginTop: 40 }} />
         ) : !stops.length ? (
           <KidText center style={{ marginTop: 40 }}>
-            Lessons are coming soon!
+            {tr('Lessons are coming soon!')}
           </KidText>
         ) : (
           <ScrollView

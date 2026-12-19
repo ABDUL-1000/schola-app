@@ -4,8 +4,10 @@ import { Ionicons } from '@expo/vector-icons'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native'
 import type { StyleProp, TextInputProps, TextStyle, ViewStyle } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { rtlStyle, textOfChildren, flipX } from './rtl'
 import { colors as light, darkColors, fonts, radius, shadow, size, space } from './theme'
 
+import { tr } from '@/core/i18n'
 /** Small UI kit shared by the Schola apps (light and dark). */
 
 export const useColors = () => (useColorScheme() === 'dark' ? darkColors : light)
@@ -18,7 +20,8 @@ export function Txt({ children, variant = 'body', tone = 'default', weight, styl
   const color = tone === 'default' ? c.text : tone === 'muted' ? c.muted : c[tone]
   const w = weight ?? (variant === 'display' || variant === 'title' ? 'semibold' : 'regular')
   return (
-    <Text numberOfLines={numberOfLines} style={[{ color, fontFamily: fonts[w], fontSize: size[variant], lineHeight: Math.round(size[variant] * 1.45) }, style]}>
+    // Text that starts in Arabic reads right to left, even on an English screen.
+    <Text numberOfLines={numberOfLines} style={[{ color, fontFamily: fonts[w], fontSize: size[variant], lineHeight: Math.round(size[variant] * 1.45) }, rtlStyle(textOfChildren(children)), style]}>
       {children}
     </Text>
   )
@@ -86,7 +89,7 @@ export function Field({ label, error, ...props }: TextInputProps & { label: stri
         placeholderTextColor={c.muted}
         {...props}
         // 16px stops iOS zooming into the field.
-        style={[{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: error ? c.danger : c.border, backgroundColor: c.card, color: c.text, paddingHorizontal: space(3.5), fontFamily: fonts.regular, fontSize: 16 }, props.style]}
+        style={[{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: error ? c.danger : c.border, backgroundColor: c.card, color: c.text, paddingHorizontal: space(3.5), fontFamily: fonts.regular, fontSize: 16 }, rtlStyle(props.value), props.style]}
       />
       {error ? (
         <Txt variant="small" tone="danger">
@@ -107,7 +110,7 @@ export function PasswordField({ label, error, ...props }: Omit<TextInputProps, '
       <Pressable
         onPress={() => setShown((s) => !s)}
         accessibilityRole="button"
-        accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+        accessibilityLabel={shown ? tr('Hide password') : tr('Show password')}
         hitSlop={8}
         // Sits over the input (below the label), whatever the error line does.
         style={{ position: 'absolute', right: 0, top: Math.round(size.small * 1.45) + space(1.5), width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
@@ -173,8 +176,8 @@ export function PageHeader({ title, subtitle, right, onBack }: { title: string; 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginBottom: space(1) }}>
       {onBack ? (
-        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" hitSlop={10}>
-          <Ionicons name="chevron-back" size={26} color={c.text} />
+        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={tr('Back')} hitSlop={10}>
+          <Ionicons name="chevron-back" size={26} color={c.text} style={flipX} />
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
@@ -210,7 +213,7 @@ export function RowLink({ icon, title, text, onPress, tone = 'primary', right }:
         ) : null}
       </View>
       {right}
-      <Ionicons name="chevron-forward" size={18} color={c.muted} />
+      <Ionicons name="chevron-forward" size={18} color={c.muted} style={flipX} />
     </Card>
   )
 }

@@ -13,6 +13,7 @@ import { flushQueue, queueAttempt } from '@/kids/offline'
 import { worldByKey } from '@/kids/worlds'
 import { kidColors } from '@/kids/theme'
 
+import { tr } from '@/core/i18n'
 /** Play a lesson. The result is saved on the phone first, then uploaded (now, or when back online). */
 export default function LessonScreen() {
   const { id, world: key } = useLocalSearchParams<{ id: string; world: string }>()
@@ -57,7 +58,7 @@ export default function LessonScreen() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: world.sky[1], gap: 18, padding: 24 }}>
         <Mascot name={world.guide} mood="oops" size={150} />
         <Bubble text={errorText(lesson.error, "This lesson couldn't open.")} side="left" />
-        <KidButton title="Back to the map" icon="map" color="ocean" onPress={() => router.back()} />
+        <KidButton title={tr('Back to the map')} icon="map" color="ocean" onPress={() => router.back()} />
       </View>
     )
   }

@@ -1,6 +1,7 @@
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import type { IdCard, ReportCard, Slot } from './api'
+import { reportLang, reportText } from './report-lang'
 
 /**
  * Report cards and ID cards as PDFs, made on the phone from simple HTML (no extra
@@ -17,6 +18,9 @@ const img = (url: string | null | undefined, style: string) => (url ? `<img src=
 
 /** Make the PDF and open the share sheet. Returns false if sharing isn't available. */
 export async function sharePdf(html: string, title: string) {
+  // Arabic names, remarks and subjects read right to left (each paragraph and cell follows its first letter).
+  const bidi = 'p,li,td,th,h1,h2,h3,h4,h5,h6,div,span{unicode-bidi:plaintext}'
+  if (!html.includes(bidi)) html = html.includes('<style>') ? html.replace('<style>', `<style>${bidi}`) : html.replace('<head>', `<head><style>${bidi}</style>`)
   const { uri } = await Print.printToFileAsync({ html, base64: false })
   if (!(await Sharing.isAvailableAsync())) {
     await Print.printAsync({ uri })
@@ -29,8 +33,11 @@ export async function sharePdf(html: string, title: string) {
 // ── Report card ─────────────────────────────────────────────
 const SCORE: Record<Slot, 'ca1Score' | 'ca2Score' | 'ca3Score' | 'assignmentScore' | 'examTotal'> = { ca1: 'ca1Score', ca2: 'ca2Score', ca3: 'ca3Score', assignment: 'assignmentScore', exam: 'examTotal' }
 
+/** The report card PDF, in the school's language (like the web report card). */
 export function reportCardHtml(r: ReportCard) {
   const s = r.reportSheet
+  const tx = reportText(reportLang(r))
+  const { L } = tx
   const place = [r.school.address, r.school.city, r.school.state].filter(Boolean).join(', ')
   const contact = [r.school.phone, r.school.email].filter(Boolean).join(' · ')
   const cols = r.reportColumns
@@ -41,15 +48,15 @@ export function reportCardHtml(r: ReportCard) {
         ${cols.map((c) => `<td>${esc(sub[SCORE[c.slot]])}</td>`).join('')}
         <td><b>${esc(sub.totalScore)}</b></td>
         <td><b>${esc(sub.grade)}</b></td>
-        <td>${esc(sub.subjectPositionFormatted ?? '')}</td>
-        <td class="l small">${esc(sub.teacherRemark)}</td>
+        <td>${esc(tx.position(sub.subjectPositionFormatted) ?? '')}</td>
+        <td class="l small">${esc(sub.teacherRemark ? L(sub.teacherRemark) : '')}</td>
       </tr>`,
     )
     .join('')
-  return `<!doctype html><html><head><meta charset="utf-8" />
+  return `<!doctype html><html dir="${tx.dir}" lang="${tx.lang}"><head><meta charset="utf-8" />
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, Roboto, Helvetica, Arial, sans-serif; color: #1d1d1f; margin: 24px; font-size: 12px; }
+    body { font-family: -apple-system, Roboto, Helvetica, Arial, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif; color: #1d1d1f; margin: 24px; font-size: 12px; }
     .head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #0B5CAB; padding-bottom: 10px; }
     .head h1 { margin: 0; font-size: 20px; color: #0B5CAB; }
     .muted { color: #6b7280; }
@@ -58,7 +65,7 @@ export function reportCardHtml(r: ReportCard) {
     table { width: 100%; border-collapse: collapse; }
     th, td { border: 1px solid #d1d5db; padding: 5px 4px; text-align: center; }
     th { background: #E7F0FA; font-size: 11px; }
-    td.l, th.l { text-align: left; }
+    td.l, th.l { text-align: start; }
     .small { font-size: 10px; }
     .sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
     .box { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; }
@@ -74,33 +81,33 @@ export function reportCardHtml(r: ReportCard) {
     </div>
     ${img(r.student.profileImage, 'width:64px;height:64px;object-fit:cover;border-radius:6px')}
   </div>
-  <div class="title">REPORT CARD · ${esc(r.term.name).toUpperCase()} · ${esc(r.term.sessionName)}</div>
+  <div class="title">${L('REPORT CARD')} · ${esc(L(r.term.name)).toUpperCase()} · ${esc(r.term.sessionName)}</div>
   <div class="info">
-    <div><span class="muted">Name:</span> <b>${esc(r.student.fullname)}</b></div>
-    <div><span class="muted">Class:</span> <b>${esc(r.student.className)}</b></div>
-    <div><span class="muted">Reg. no:</span> <b>${esc(r.student.regNumber ?? '–')}</b></div>
-    <div><span class="muted">Gender:</span> ${esc(r.student.gender ?? '–')}</div>
-    <div><span class="muted">Attendance:</span> ${s.timesPresent ?? '–'} of ${s.timesSchoolOpened ?? '–'}</div>
-    <div><span class="muted">Class size:</span> ${s.totalStudentsInClass ?? '–'}</div>
+    <div><span class="muted">${L('Name')}:</span> <b>${esc(r.student.fullname)}</b></div>
+    <div><span class="muted">${L('Class')}:</span> <b>${esc(r.student.className)}</b></div>
+    <div><span class="muted">${L('Reg. no')}:</span> <b>${esc(r.student.regNumber ?? '–')}</b></div>
+    <div><span class="muted">${L('Gender')}:</span> ${esc(r.student.gender ? L(r.student.gender) : '–')}</div>
+    <div><span class="muted">${L('Attendance')}:</span> ${esc(tx.of(s.timesPresent ?? '–', s.timesSchoolOpened ?? '–'))}</div>
+    <div><span class="muted">${L('Class size')}:</span> ${s.totalStudentsInClass ?? '–'}</div>
   </div>
   <table>
     <thead><tr>
-      <th class="l">Subject</th>
-      ${cols.map((c) => `<th>${esc(c.name)}<br/><span class="small muted">${c.maxScore}</span></th>`).join('')}
-      <th>Total</th><th>Grade</th><th>Pos.</th><th class="l">Remark</th>
+      <th class="l">${L('Subject')}</th>
+      ${cols.map((c) => `<th>${esc(L(c.name))}<br/><span class="small muted">${c.maxScore}</span></th>`).join('')}
+      <th>${L('Total')}</th><th>${L('Grade')}</th><th>${L('Pos.')}</th><th class="l">${L('Remark')}</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   </table>
   <div class="sum">
-    <div class="box"><span class="muted">Total score</span><b>${esc(s.totalScoreObtained)} / ${esc(s.totalScoreObtainable)}</b></div>
-    <div class="box"><span class="muted">Average</span><b>${esc(s.overallPercentage)}%</b></div>
-    <div class="box"><span class="muted">Grade</span><b>${esc(s.overallGrade ?? '–')}</b></div>
-    <div class="box"><span class="muted">Position</span><b>${esc(s.classPositionFormatted ?? '–')}</b></div>
+    <div class="box"><span class="muted">${L('Total score')}</span><b>${esc(s.totalScoreObtained)} / ${esc(s.totalScoreObtainable)}</b></div>
+    <div class="box"><span class="muted">${L('Average')}</span><b>${esc(s.overallPercentage)}%</b></div>
+    <div class="box"><span class="muted">${L('Grade')}</span><b>${esc(s.overallGrade ?? '–')}</b></div>
+    <div class="box"><span class="muted">${L('Position')}</span><b>${esc(tx.position(s.classPositionFormatted) ?? '–')}</b></div>
   </div>
-  ${s.formTeacherRemark ? `<div class="remark"><b>Form teacher:</b> ${esc(s.formTeacherRemark)}</div>` : ''}
-  ${s.principalRemark ? `<div class="remark"><b>Principal:</b> ${esc(s.principalRemark)}</div>` : ''}
-  ${s.nextTermBegins ? `<div class="remark"><b>Next term begins:</b> ${esc(new Date(s.nextTermBegins).toDateString())}</div>` : ''}
-  <p class="muted small" style="margin-top:20px">Downloaded from the Schola app.</p>
+  ${s.formTeacherRemark ? `<div class="remark"><b>${L('Form teacher')}:</b> ${esc(L(s.formTeacherRemark))}</div>` : ''}
+  ${s.principalRemark ? `<div class="remark"><b>${L('Principal')}:</b> ${esc(L(s.principalRemark))}</div>` : ''}
+  ${s.nextTermBegins ? `<div class="remark"><b>${L('Next term begins')}:</b> ${esc(tx.date(new Date(s.nextTermBegins)))}</div>` : ''}
+  <p class="muted small" style="margin-top:20px">${L('Downloaded from the Schola app.')}</p>
   </body></html>`
 }
 
@@ -113,7 +120,7 @@ export function idCardHtml(c: IdCard) {
   const row = (label: string, v: string | null | undefined) => (v ? `<div class="row"><span>${esc(label)}</span><b>${esc(v)}</b></div>` : '')
   return `<!doctype html><html><head><meta charset="utf-8" />
   <style>
-    body { font-family: -apple-system, Roboto, Helvetica, Arial, sans-serif; margin: 24px; color: #1d1d1f; }
+    body { font-family: -apple-system, Roboto, Helvetica, Arial, 'Noto Naskh Arabic', 'Noto Sans Arabic', sans-serif; margin: 24px; color: #1d1d1f; }
     .card { width: 86mm; height: 54mm; border-radius: 4mm; overflow: hidden; border: 1px solid #d1d5db; margin-bottom: 8mm; position: relative; }
     .top { background: ${esc(primary)}; color: #fff; padding: 2.5mm 3mm; display: flex; align-items: center; gap: 2mm; }
     .top b { font-size: 3.4mm; line-height: 1.1; }

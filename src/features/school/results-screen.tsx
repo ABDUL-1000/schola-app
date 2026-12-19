@@ -9,6 +9,7 @@ import { useReportCard, useResultHistory } from './api'
 import type { ReportCard, Who } from './api'
 import { reportCardHtml, sharePdf } from './pdf'
 
+import { tr } from '@/core/i18n'
 /** Published report cards by term, with a PDF to save or send. Parents and students. */
 export function ResultsScreen({ who, subtitle, tab }: { who: Who; subtitle?: string; tab?: boolean }) {
   const c = useColors()
@@ -20,19 +21,19 @@ export function ResultsScreen({ who, subtitle, tab }: { who: Who; subtitle?: str
 
   return (
     <Screen refreshing={history.isRefetching} onRefresh={() => void history.refetch()}>
-      <PageHeader title="Results" subtitle={subtitle} onBack={tab ? undefined : () => router.back()} />
+      <PageHeader title={tr('Results')} subtitle={subtitle} onBack={tab ? undefined : () => router.back()} />
       {history.isLoading ? (
         <Loading />
       ) : history.error ? (
         <Notice tone="danger" text={errorText(history.error, "Couldn't load results")} />
       ) : !history.data?.length ? (
-        <Empty icon={<Ionicons name="document-text-outline" size={36} color={c.muted} />} title="No results yet" text="Report cards appear here once the school publishes them." />
+        <Empty icon={<Ionicons name="document-text-outline" size={36} color={c.muted} />} title={tr('No results yet')} text={tr('Report cards appear here once the school publishes them.')} />
       ) : (
         <>
           {history.data.map((s) => (
             <View key={s.sessionId} style={{ gap: space(1.5) }}>
               <Txt variant="small" tone="muted" weight="semibold">
-                {s.sessionName.toUpperCase()} SESSION
+                {tr('{{toUpperCase}} SESSION', { toUpperCase: s.sessionName.toUpperCase() })}
               </Txt>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2) }}>
                 {s.terms.map((t) => {
@@ -85,12 +86,12 @@ function Sheet({ r }: { r: ReportCard }) {
           {r.term.name} · {r.term.sessionName}
         </Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
-          <Stat label="Average" value={`${s.overallPercentage}%`} />
-          <Stat label="Grade" value={s.overallGrade ?? '–'} />
-          <Stat label="Position" value={s.classPositionFormatted ? `${s.classPositionFormatted}${s.totalStudentsInClass ? ` of ${s.totalStudentsInClass}` : ''}` : '–'} />
-          <Stat label="Attendance" value={s.timesSchoolOpened ? `${s.timesPresent ?? 0}/${s.timesSchoolOpened}` : '–'} />
+          <Stat label={tr('Average')} value={`${s.overallPercentage}%`} />
+          <Stat label={tr('Grade')} value={s.overallGrade ?? '–'} />
+          <Stat label={tr('Position')} value={s.classPositionFormatted ? `${s.classPositionFormatted}${s.totalStudentsInClass ? ` of ${s.totalStudentsInClass}` : ''}` : '–'} />
+          <Stat label={tr('Attendance')} value={s.timesSchoolOpened ? `${s.timesPresent ?? 0}/${s.timesSchoolOpened}` : '–'} />
         </View>
-        <Button title="Download PDF" icon={<Ionicons name="download-outline" size={18} color={c.white} />} loading={busy} onPress={() => void download()} />
+        <Button title={tr('Download PDF')} icon={<Ionicons name="download-outline" size={18} color={c.white} />} loading={busy} onPress={() => void download()} />
         {error ? <Notice tone="danger" text={error} /> : null}
       </Card>
       <Card>
@@ -99,8 +100,7 @@ function Sheet({ r }: { r: ReportCard }) {
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{sub.subjectName}</Txt>
               <Txt variant="small" tone="muted">
-                CA {sub.caTotal} · Exam {sub.examTotal}
-                {sub.subjectPositionFormatted ? ` · ${sub.subjectPositionFormatted}` : ''}
+                {tr('CA {{caTotal}} · Exam {{examTotal}}{{value}}', { caTotal: sub.caTotal, examTotal: sub.examTotal, value: sub.subjectPositionFormatted ? ` · ${sub.subjectPositionFormatted}` : '' })}
               </Txt>
             </View>
             <Txt weight="semibold">{sub.totalScore}</Txt>
@@ -112,13 +112,13 @@ function Sheet({ r }: { r: ReportCard }) {
         <Card>
           {s.formTeacherRemark ? (
             <Txt>
-              <Txt weight="semibold">Form teacher: </Txt>
+              <Txt weight="semibold">{tr('Form teacher:')}{' '}</Txt>
               {s.formTeacherRemark}
             </Txt>
           ) : null}
           {s.principalRemark ? (
             <Txt>
-              <Txt weight="semibold">Principal: </Txt>
+              <Txt weight="semibold">{tr('Principal:')}{' '}</Txt>
               {s.principalRemark}
             </Txt>
           ) : null}

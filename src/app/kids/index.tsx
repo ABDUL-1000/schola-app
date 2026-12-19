@@ -13,6 +13,7 @@ import type { Learner, LearnerSuggestion } from '@/kids/api'
 import { setLearner } from '@/kids/learner'
 import { kidColors, kidFonts, kidRadius, kidShadow } from '@/kids/theme'
 
+import { tr } from '@/core/i18n'
 /**
  * "Who's learning?" Reached from the parent's home, so no grown-up check here.
  * Each child has their own progress, stars and stickers. School children linked to
@@ -48,14 +49,14 @@ export default function ChildPicker() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <BackButton onPress={() => router.back()} />
             <KidText size="title" weight="bold">
-              Who&apos;s learning?
+              {tr('Who\'s learning?')}
             </KidText>
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Mascot name="tobi" size={110} />
             <View style={{ flex: 1 }}>
-              <Bubble text={learners.length ? 'Tap your picture to start!' : "Hello! Add your child and let's start learning."} />
+              <Bubble text={learners.length ? tr('Tap your picture to start!') : tr('Hello! Add your child and let\'s start learning.')} />
             </View>
           </View>
 
@@ -66,29 +67,29 @@ export default function ChildPicker() {
               <KidText center color={kidColors.coralDepth}>
                 {errorText(list.error, 'Could not load your children')}
               </KidText>
-              <KidButton title="Try again" icon="refresh" color="ocean" onPress={() => void list.refetch()} />
+              <KidButton title={tr('Try again')} icon="refresh" color="ocean" onPress={() => void list.refetch()} />
             </View>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>
               {learners.map((l) => (
                 <View key={l.id} style={{ width: card }}>
-                  <Raised color="sun" onPress={() => play(l)} label={`Play as ${l.name}`} faceStyle={{ padding: 16, gap: 10, backgroundColor: kidColors.white }}>
+                  <Raised color="sun" onPress={() => play(l)} label={tr('Play as {{name}}', { name: l.name })} faceStyle={{ padding: 16, gap: 10, backgroundColor: kidColors.white }}>
                     <KidAvatar avatar={l.avatar} name={l.name} size={card * 0.55} />
                     <KidText size="subtitle" weight="bold" center>
                       {l.name}
                     </KidText>
                   </Raised>
-                  <Pressable onPress={() => setForm({ edit: l })} accessibilityRole="button" accessibilityLabel={`Edit ${l.name}`} hitSlop={8} style={[{ position: 'absolute', top: -8, right: -8, width: 40, height: 40, borderRadius: 20, backgroundColor: kidColors.white, alignItems: 'center', justifyContent: 'center' }, kidShadow]}>
+                  <Pressable onPress={() => setForm({ edit: l })} accessibilityRole="button" accessibilityLabel={tr('Edit {{name}}', { name: l.name })} hitSlop={8} style={[{ position: 'absolute', top: -8, right: -8, width: 40, height: 40, borderRadius: 20, backgroundColor: kidColors.white, alignItems: 'center', justifyContent: 'center' }, kidShadow]}>
                     <Ionicons name="pencil" size={18} color={kidColors.ink} />
                   </Pressable>
                 </View>
               ))}
               {learners.length < 10 ? (
                 <View style={{ width: card }}>
-                  <Raised color="leaf" onPress={() => setForm({})} label="Add a child" faceStyle={{ padding: 16, gap: 10, minHeight: card * 0.55 + 70 }}>
+                  <Raised color="leaf" onPress={() => setForm({})} label={tr('Add a child')} faceStyle={{ padding: 16, gap: 10, minHeight: card * 0.55 + 70 }}>
                     <Ionicons name="add-circle" size={card * 0.4} color={kidColors.white} />
                     <KidText size="subtitle" weight="bold" color={kidColors.white} center>
-                      Add a child
+                      {tr('Add a child')}
                     </KidText>
                   </Raised>
                 </View>
@@ -98,7 +99,7 @@ export default function ChildPicker() {
 
           {suggestions.length ? (
             <View style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.lg, padding: 18, gap: 12 }, kidShadow]}>
-              <KidText weight="bold">Your children at school</KidText>
+              <KidText weight="bold">{tr('Your children at school')}</KidText>
               {suggestions.map((s) => (
                 <View key={s.studentId} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <KidAvatar avatar="ocean" name={s.name} size={44} />
@@ -110,9 +111,9 @@ export default function ChildPicker() {
                       </KidText>
                     ) : null}
                   </View>
-                  <Raised color="leaf" onPress={() => setForm({ from: s })} label={`Add ${s.name}`} faceStyle={{ paddingHorizontal: 18, height: 44 }}>
+                  <Raised color="leaf" onPress={() => setForm({ from: s })} label={tr('Add {{name}}', { name: s.name })} faceStyle={{ paddingHorizontal: 18, height: 44 }}>
                     <KidText weight="bold" color={kidColors.white}>
-                      Add
+                      {tr('Add')}
                     </KidText>
                   </Raised>
                 </View>
@@ -184,13 +185,13 @@ function ChildForm({ edit, from, onClose, onSaved }: { edit?: Learner; from?: Le
             </KidText>
             <View style={{ gap: 6 }}>
               <KidText size="small" color={kidColors.inkSoft}>
-                Name the child is called
+                {tr('Name the child is called')}
               </KidText>
-              <TextInput value={name} onChangeText={setName} placeholder="e.g. Tolu" maxLength={40} style={input} placeholderTextColor={kidColors.inkSoft} />
+              <TextInput value={name} onChangeText={setName} placeholder={tr('e.g. Tolu')} maxLength={40} style={input} placeholderTextColor={kidColors.inkSoft} />
             </View>
             <View style={{ gap: 6 }}>
               <KidText size="small" color={kidColors.inkSoft}>
-                Picture
+                {tr('Picture')}
               </KidText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                 {AVATARS.map((a) => (
@@ -202,30 +203,30 @@ function ChildForm({ edit, from, onClose, onSaved }: { edit?: Learner; from?: Le
             </View>
             <View style={{ gap: 6 }}>
               <KidText size="small" color={kidColors.inkSoft}>
-                Year of birth (optional)
+                {tr('Year of birth (optional)')}
               </KidText>
               <TextInput value={year} onChangeText={(t) => setYear(t.replace(/\D/g, '').slice(0, 4))} placeholder="e.g. 2021" keyboardType="number-pad" style={input} placeholderTextColor={kidColors.inkSoft} />
             </View>
             {error ? <KidText size="small" color={kidColors.coralDepth}>{error}</KidText> : null}
             <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end', alignItems: 'center' }}>
               <Pressable onPress={onClose} accessibilityRole="button" hitSlop={8} style={{ padding: 10 }}>
-                <KidText color={kidColors.inkSoft}>Cancel</KidText>
+                <KidText color={kidColors.inkSoft}>{tr('Cancel')}</KidText>
               </Pressable>
-              <Raised color="leaf" onPress={busy || !name.trim() ? undefined : () => void save()} label="Save" faceStyle={{ paddingHorizontal: 24, height: 52, opacity: busy || !name.trim() ? 0.6 : 1 }}>
-                {busy ? <ActivityIndicator color={kidColors.white} /> : <KidText weight="bold" color={kidColors.white}>Save</KidText>}
+              <Raised color="leaf" onPress={busy || !name.trim() ? undefined : () => void save()} label={tr('Save')} faceStyle={{ paddingHorizontal: 24, height: 52, opacity: busy || !name.trim() ? 0.6 : 1 }}>
+                {busy ? <ActivityIndicator color={kidColors.white} /> : <KidText weight="bold" color={kidColors.white}>{tr('Save')}</KidText>}
               </Raised>
             </View>
             {edit ? (
               confirmRemove ? (
                 <View style={{ backgroundColor: '#FFF0F0', borderRadius: 16, padding: 14, gap: 10 }}>
-                  <KidText size="small">Remove {edit.name}? Their stars and progress will be deleted.</KidText>
+                  <KidText size="small">{tr('Remove {{name}}? Their stars and progress will be deleted.', { name: edit.name })}</KidText>
                   <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
                     <Pressable onPress={() => setConfirmRemove(false)} accessibilityRole="button" style={{ padding: 8 }}>
-                      <KidText size="small">Keep</KidText>
+                      <KidText size="small">{tr('Keep')}</KidText>
                     </Pressable>
-                    <Raised color="coral" onPress={busy ? undefined : () => void remove()} label="Remove" faceStyle={{ paddingHorizontal: 16, height: 40 }}>
+                    <Raised color="coral" onPress={busy ? undefined : () => void remove()} label={tr('Remove')} faceStyle={{ paddingHorizontal: 16, height: 40 }}>
                       <KidText size="small" weight="bold" color={kidColors.white}>
-                        Remove
+                        {tr('Remove')}
                       </KidText>
                     </Raised>
                   </View>
@@ -233,7 +234,7 @@ function ChildForm({ edit, from, onClose, onSaved }: { edit?: Learner; from?: Le
               ) : (
                 <Pressable onPress={() => setConfirmRemove(true)} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
                   <KidText size="small" color={kidColors.coralDepth}>
-                    Remove this child
+                    {tr('Remove this child')}
                   </KidText>
                 </Pressable>
               )

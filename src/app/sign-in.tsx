@@ -8,6 +8,7 @@ import { fonts, radius, size, space } from '@/core/theme'
 import type { Role } from '@/portal'
 import { Logo } from '@/features/logo'
 
+import { tr } from '@/core/i18n'
 const CHOICES: { role: Role; label: string; icon: keyof typeof Ionicons.glyphMap; hint: string }[] = [
   { role: 'GUARDIAN', label: "I'm a parent", icon: 'people-outline', hint: 'Sign in with the email you use on Schola' },
   { role: 'STUDENT', label: "I'm a student", icon: 'school-outline', hint: 'Sign in with your email or registration number' },
@@ -55,7 +56,7 @@ export default function SignIn() {
         <View style={{ alignItems: 'center', gap: space(2), marginTop: space(14), marginBottom: space(6) }}>
           <Logo height={52} />
           <Txt variant="title" style={{ marginTop: space(2) }}>
-            Welcome to Schola
+            {tr('Welcome to Schola')}
           </Txt>
           <Txt tone="muted">{choice.hint}</Txt>
         </View>
@@ -95,7 +96,7 @@ export default function SignIn() {
 
         <Card style={{ gap: space(4) }}>
           <Field
-            label={student ? 'Email or registration number' : 'Email'}
+            label={student ? tr('Email or registration number') : tr('Email')}
             value={identifier}
             onChangeText={(v) => {
               setIdentifier(v)
@@ -106,14 +107,14 @@ export default function SignIn() {
             autoComplete={student ? 'username' : 'email'}
             keyboardType={student ? 'default' : 'email-address'}
             textContentType={student ? 'username' : 'emailAddress'}
-            placeholder={student ? 'e.g. SCH/2026/001' : 'you@example.com'}
+            placeholder={student ? tr('e.g. SCH/2026/001') : tr('you@example.com')}
           />
-          <PasswordField label="Password" value={password} onChangeText={setPassword} autoComplete="password" textContentType="password" placeholder="••••••••" onSubmitEditing={() => void submit()} />
+          <PasswordField label={tr('Password')} value={password} onChangeText={setPassword} autoComplete="password" textContentType="password" placeholder="••••••••" onSubmitEditing={() => void submit()} />
           {error ? <Notice tone="danger" text={error} /> : null}
           {student && schools
             ? schools.map((s) => <Button key={s.id} title={s.name} variant="outline" icon={<Ionicons name="school-outline" size={18} color={c.text} />} onPress={() => void submit(s.id)} loading={busy} />)
             : null}
-          <Button title="Sign in" onPress={() => void submit()} loading={busy} />
+          <Button title={tr('Sign in')} onPress={() => void submit()} loading={busy} />
         </Card>
         <Txt variant="small" tone="muted" style={{ textAlign: 'center', marginTop: space(4) }}>
           {student ? 'Forgot your password? Ask your school to reset it.' : "Don't have an account or forgot your password? Use the Schola parent website for now."}

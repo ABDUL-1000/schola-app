@@ -9,6 +9,7 @@ import { Avatar } from '@/features/avatar'
 import { childName, useChildren } from '@/features/parent/children'
 import { useAttendance, useBills, useOverview, useResultHistory } from '@/features/school/api'
 
+import { tr } from '@/core/i18n'
 const STATUS = { PRESENT: 'Present', LATE: 'Late', ABSENT: 'Absent', EXCUSED: 'Excused' } as const
 
 /** One child: attendance, performance, and links to fees, results and the ID card. */
@@ -40,7 +41,7 @@ export default function ChildScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
           <Ionicons name="calendar-outline" size={20} color={c.primary} />
           <Txt weight="semibold" style={{ flex: 1 }}>
-            Attendance
+            {tr('Attendance')}
           </Txt>
           {attendance.data?.term ? (
             <Txt variant="small" tone="muted">
@@ -53,7 +54,7 @@ export default function ChildScreen() {
         ) : attendance.error ? (
           <Notice tone="danger" text={errorText(attendance.error, "Couldn't load attendance")} />
         ) : !attendance.data?.days ? (
-          <Txt tone="muted">No attendance marked yet this term.</Txt>
+          <Txt tone="muted">{tr('No attendance marked yet this term.')}</Txt>
         ) : (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space(3) }}>
@@ -61,7 +62,7 @@ export default function ChildScreen() {
                 {attendance.data.rate ?? 0}%
               </Txt>
               <Txt tone="muted" style={{ paddingBottom: 6 }}>
-                at school, {attendance.data.days} day{attendance.data.days === 1 ? '' : 's'} marked
+                {tr('at school, {{days}} day{{value}} marked', { days: attendance.data.days, value: attendance.data.days === 1 ? '' : 's' })}
               </Txt>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
@@ -75,15 +76,14 @@ export default function ChildScreen() {
               ))}
             </View>
             {/* Last days, oldest first, so the newest is on the right. */}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }} accessibilityLabel="Recent school days">
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }} accessibilityLabel={tr('Recent school days')}>
               {[...attendance.data.recent].reverse().map((d) => (
                 <View key={d.date} accessibilityLabel={`${d.date}: ${STATUS[d.status]}`} style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: dot[d.status] }} />
               ))}
             </View>
             {attendance.data.recent[0] ? (
               <Txt variant="small" tone="muted">
-                Last marked {new Date(attendance.data.recent[0].date).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' })}: {STATUS[attendance.data.recent[0].status]}
-                {attendance.data.recent[0].remark ? ` · ${attendance.data.recent[0].remark}` : ''}
+                {tr('Last marked {{toLocaleDateString}}: {{value}}{{value2}}', { toLocaleDateString: new Date(attendance.data.recent[0].date).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' }), value: STATUS[attendance.data.recent[0].status], value2: attendance.data.recent[0].remark ? ` · ${attendance.data.recent[0].remark}` : '' })}
               </Txt>
             ) : null}
           </>
@@ -95,7 +95,7 @@ export default function ChildScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
           <Ionicons name="trending-up-outline" size={20} color={c.primary} />
           <Txt weight="semibold" style={{ flex: 1 }}>
-            Performance
+            {tr('Performance')}
           </Txt>
         </View>
         {results.isLoading || overview.isLoading ? (
@@ -117,19 +117,19 @@ export default function ChildScreen() {
                 </View>
               </View>
             ) : (
-              <Txt tone="muted">No published report card yet.</Txt>
+              <Txt tone="muted">{tr('No published report card yet.')}</Txt>
             )}
             {overview.data?.examAttempts?.length ? (
               <View style={{ gap: space(1.5) }}>
                 <Txt variant="small" tone="muted" weight="semibold">
-                  RECENT TESTS
+                  {tr('RECENT TESTS')}
                 </Txt>
                 {overview.data.examAttempts.slice(0, 4).map((a) => (
                   <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
                     <Txt style={{ flex: 1 }} numberOfLines={1}>
                       {a.exam.title}
                     </Txt>
-                    <Badge label={a.score == null ? 'Pending' : a.totalScore ? `${a.score}/${a.totalScore}` : `${a.score}`} tone={a.score == null ? 'muted' : 'primary'} />
+                    <Badge label={a.score == null ? tr('Pending') : a.totalScore ? `${a.score}/${a.totalScore}` : `${a.score}`} tone={a.score == null ? 'muted' : 'primary'} />
                   </View>
                 ))}
               </View>
@@ -137,7 +137,7 @@ export default function ChildScreen() {
             {overview.data?.studentRemarks?.length ? (
               <View style={{ gap: space(1.5) }}>
                 <Txt variant="small" tone="muted" weight="semibold">
-                  FROM THE TEACHERS
+                  {tr('FROM THE TEACHERS')}
                 </Txt>
                 {overview.data.studentRemarks.slice(0, 3).map((r) => (
                   <View key={r.id} style={{ gap: 2, borderLeftWidth: 3, borderLeftColor: c.primary, paddingLeft: space(2.5) }}>
@@ -155,14 +155,14 @@ export default function ChildScreen() {
 
       <RowLink
         icon="wallet-outline"
-        title="School fees"
-        text={bills.isLoading ? 'Checking…' : owed > 0 ? `${naira(owed)} still to pay. Pay online here.` : 'All paid up. See bills and receipts.'}
+        title={tr('School fees')}
+        text={bills.isLoading ? tr('Checking…') : owed > 0 ? tr('{{value}} still to pay. Pay online here.', { value: naira(owed) }) : tr('All paid up. See bills and receipts.')}
         tone={owed > 0 ? 'warning' : 'success'}
         onPress={() => router.push({ pathname: '/parent/child/[id]/fees', params })}
       />
-      <RowLink icon="document-text-outline" title="Results" text="Report cards for every term. Download as PDF." onPress={() => router.push({ pathname: '/parent/child/[id]/results', params })} />
+      <RowLink icon="document-text-outline" title={tr('Results')} text={tr('Report cards for every term. Download as PDF.')} onPress={() => router.push({ pathname: '/parent/child/[id]/results', params })} />
       {has('documents') && (
-        <RowLink icon="card-outline" title="ID card" text="Their school ID card, front and back." onPress={() => router.push({ pathname: '/parent/child/[id]/id-card', params })} />
+        <RowLink icon="card-outline" title={tr('ID card')} text={tr('Their school ID card, front and back.')} onPress={() => router.push({ pathname: '/parent/child/[id]/id-card', params })} />
       )}
     </Screen>
   )

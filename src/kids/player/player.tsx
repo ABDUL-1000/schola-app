@@ -14,7 +14,9 @@ import type { Attempt } from '../api'
 import { buzz, speak, stopSpeaking } from '../voice'
 import { StepView, openingLine } from './steps'
 import type { Stage } from './steps'
+import { flipX } from '@/core/rtl'
 
+import { tr } from '@/core/i18n'
 /**
  * Plays one lesson, step by step, with the world's guide reacting:
  *  - right → cheer and praise, then on to the next step;
@@ -197,7 +199,7 @@ export function Player({ lesson, world, learnerId, previousStars, hasNext, onRes
       <SafeAreaView style={{ flex: 1 }}>
         {/* Close and progress */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 8 }}>
-          <Raised color="locked" radius={kidRadius.pill} onPress={onExit} label="Close lesson" faceStyle={{ width: 52, height: 52, backgroundColor: kidColors.white }}>
+          <Raised color="locked" radius={kidRadius.pill} onPress={onExit} label={tr('Close lesson')} faceStyle={{ width: 52, height: 52, backgroundColor: kidColors.white }}>
             <Ionicons name="close" size={30} color={kidColors.ink} />
           </Raised>
           <View style={{ flex: 1, height: 22, borderRadius: 11, backgroundColor: kidColors.white, overflow: 'hidden' }}>
@@ -214,8 +216,8 @@ export function Player({ lesson, world, learnerId, previousStars, hasNext, onRes
           <Mascot name={guide} mood={mood} size={wide ? 120 : 92} />
           <View style={{ flex: 1, paddingBottom: 18 }}>{line ? <Bubble text={line} side="left" /> : null}</View>
           {needsNext ? (
-            <Raised color="leaf" radius={kidRadius.pill} onPress={nextStep} label="Next" style={{ marginBottom: 14 }} faceStyle={{ width: 80, height: 80 }}>
-              <Ionicons name="arrow-forward" size={40} color={kidColors.white} />
+            <Raised color="leaf" radius={kidRadius.pill} onPress={nextStep} label={tr('Next')} style={{ marginBottom: 14 }} faceStyle={{ width: 80, height: 80 }}>
+              <Ionicons name="arrow-forward" size={40} color={kidColors.white} style={flipX} />
             </Raised>
           ) : null}
         </View>
@@ -300,13 +302,13 @@ function Celebration({ world, guide, stars, coins, hasNext, onAgain, onNext, onM
         {coins > 0 ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFF4CC', borderRadius: kidRadius.pill, paddingHorizontal: 16, paddingVertical: 6 }}>
             <Ionicons name="ellipse" size={20} color={kidColors.sunDepth} />
-            <KidText weight="bold">+{coins} coins</KidText>
+            <KidText weight="bold">{tr('+{{coins}} coins', { coins: coins })}</KidText>
           </View>
         ) : null}
         <View style={{ gap: 12, width: '100%' }}>
-          {hasNext ? <KidButton title="Next lesson" icon="arrow-forward" color={world.tone} onPress={onNext} /> : null}
-          {stars < 3 ? <KidButton title={passed ? 'Play again' : "Let's try again"} icon="refresh" color={passed ? 'sun' : world.tone} onPress={onAgain} /> : null}
-          <KidButton title="Back to the map" icon="map" color="ocean" onPress={onMap} />
+          {hasNext ? <KidButton title={tr('Next lesson')} icon="arrow-forward" color={world.tone} onPress={onNext} /> : null}
+          {stars < 3 ? <KidButton title={passed ? tr('Play again') : tr('Let\'s try again')} icon="refresh" color={passed ? 'sun' : world.tone} onPress={onAgain} /> : null}
+          <KidButton title={tr('Back to the map')} icon="map" color="ocean" onPress={onMap} />
         </View>
       </View>
     </View>

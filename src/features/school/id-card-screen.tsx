@@ -9,6 +9,7 @@ import { useIdCard } from './api'
 import type { Who } from './api'
 import { idCardHtml, sharePdf } from './pdf'
 
+import { tr } from '@/core/i18n'
 /** The student ID card, in the school's colours, with a PDF to save or print. */
 export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string }) {
   const c = useColors()
@@ -35,13 +36,13 @@ export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string })
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <PageHeader title="ID card" subtitle={subtitle} onBack={() => router.back()} />
+      <PageHeader title={tr('ID card')} subtitle={subtitle} onBack={() => router.back()} />
       {q.isLoading ? (
         <Loading />
       ) : q.error || !d ? (
         <Notice tone="danger" text={errorText(q.error, "Couldn't load the ID card")} />
       ) : d.person.locked ? (
-        <Notice text={d.message ?? "This ID card isn't available yet. Please ask the school."} />
+        <Notice text={d.message ?? tr('This ID card isn\'t available yet. Please ask the school.')} />
       ) : (
         <>
           <View style={{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.card, borderWidth: 1, borderColor: c.border }}>
@@ -66,12 +67,12 @@ export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string })
               )}
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt variant="title">{d.person.fullname}</Txt>
-                <Line label="ID no." value={d.person.idNumber} />
-                <Line label="Class" value={d.person.className} />
-                <Line label="Department" value={d.person.department} />
-                <Line label="Gender" value={d.person.gender} />
-                <Line label="Blood group" value={d.person.bloodGroup} />
-                <Line label="Valid till" value={until ? new Date(until).toDateString() : null} />
+                <Line label={tr('ID no.')} value={d.person.idNumber} />
+                <Line label={tr('Class')} value={d.person.className} />
+                <Line label={tr('Department')} value={d.person.department} />
+                <Line label={tr('Gender')} value={d.person.gender} />
+                <Line label={tr('Blood group')} value={d.person.bloodGroup} />
+                <Line label={tr('Valid till')} value={until ? new Date(until).toDateString() : null} />
               </View>
             </View>
             <View style={{ height: 8, backgroundColor: accent }} />
@@ -79,12 +80,12 @@ export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string })
           {d.person.emergencyName || d.person.emergencyPhone ? (
             <Card>
               <Txt variant="small" tone="muted">
-                In an emergency
+                {tr('In an emergency')}
               </Txt>
               <Txt weight="semibold">{[d.person.emergencyName, d.person.emergencyPhone].filter(Boolean).join(' · ')}</Txt>
             </Card>
           ) : null}
-          <Button title="Download PDF" icon={<Ionicons name="download-outline" size={18} color={c.white} />} loading={busy} onPress={() => void download()} />
+          <Button title={tr('Download PDF')} icon={<Ionicons name="download-outline" size={18} color={c.white} />} loading={busy} onPress={() => void download()} />
           {error ? <Notice tone="danger" text={error} /> : null}
         </>
       )}

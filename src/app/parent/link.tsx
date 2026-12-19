@@ -7,6 +7,7 @@ import { Button, Card, Field, Notice, PageHeader, Screen, Txt, useColors } from 
 import { radius, space } from '@/core/theme'
 import { linkChild } from '@/features/school/api'
 
+import { tr } from '@/core/i18n'
 const RELATIONSHIPS = ['Mother', 'Father', 'Guardian', 'Other']
 
 /** Link a child with the code the school gives parents. */
@@ -33,11 +34,11 @@ export default function LinkChild() {
 
   return (
     <Screen>
-      <PageHeader title="Link a child" onBack={() => router.back()} />
+      <PageHeader title={tr('Link a child')} onBack={() => router.back()} />
       <Card style={{ gap: space(3) }}>
-        <Txt tone="muted">Ask the school for your child&apos;s link code, or find it in your child&apos;s student portal under Settings. Children whose school has your email address are added automatically.</Txt>
-        <Field label="Link code" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} placeholder="e.g. 1A2B3C4D" />
-        <Txt weight="semibold">You are their…</Txt>
+        <Txt tone="muted">{tr('Ask the school for your child\'s link code, or find it in your child\'s student portal under Settings. Children whose school has your email address are added automatically.')}</Txt>
+        <Field label={tr('Link code')} value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} placeholder="e.g. 1A2B3C4D" />
+        <Txt weight="semibold">{tr('You are their…')}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
           {RELATIONSHIPS.map((r) => {
             const on = relationship === r
@@ -57,7 +58,7 @@ export default function LinkChild() {
           })}
         </View>
         {error ? <Notice tone="danger" text={error} /> : null}
-        <Button title="Link child" onPress={submit} loading={busy} disabled={!code.trim()} />
+        <Button title={tr('Link child')} onPress={submit} loading={busy} disabled={!code.trim()} />
       </Card>
     </Screen>
   )

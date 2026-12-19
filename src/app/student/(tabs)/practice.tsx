@@ -8,7 +8,9 @@ import { Badge, Button, Card, Empty, Field, Loading, Notice, PageHeader, Screen,
 import { radius, space } from '@/core/theme'
 import { errorReason, examLabel, minutes, startPractice, useHub } from '@/features/student/practice'
 import type { Bank, Hub, Mode, StartBody, TeacherQuiz } from '@/features/student/practice'
+import { flipX } from '@/core/rtl'
 
+import { tr } from '@/core/i18n'
 type Sheet = { kind: 'quiz'; quiz: TeacherQuiz } | { kind: 'past'; bank: Bank } | { kind: 'ai' } | null
 
 /** CBT practice: teacher quizzes, past exam questions and AI quizzes (same as the student website). */
@@ -20,7 +22,7 @@ export default function PracticeHub() {
 
   return (
     <Screen refreshing={hub.isRefetching} onRefresh={() => void hub.refetch()}>
-      <PageHeader title="CBT practice" />
+      <PageHeader title={tr('CBT practice')} />
       {hub.isLoading ? (
         <Loading />
       ) : hub.error || !d ? (
@@ -45,7 +47,7 @@ export default function PracticeHub() {
 
           {d.unfinished.length ? (
             <>
-              <Section title="Pick up where you stopped" />
+              <Section title={tr('Pick up where you stopped')} />
               {d.unfinished.map((u) => (
                 <Card key={u.id} onPress={() => router.push({ pathname: '/student/practice/[id]', params: { id: u.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
                   <Ionicons name="play-circle" size={28} color={c.warning} />
@@ -54,18 +56,18 @@ export default function PracticeHub() {
                       {u.title}
                     </Txt>
                     <Txt variant="small" tone="muted">
-                      {u.total} questions
+                      {tr('{{total}} questions', { total: u.total })}
                     </Txt>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={c.muted} />
+                  <Ionicons name="chevron-forward" size={18} color={c.muted} style={flipX} />
                 </Card>
               ))}
             </>
           ) : null}
 
-          <Section title="From your teachers" />
+          <Section title={tr('From your teachers')} />
           {!d.quizzes.length ? (
-            <Txt tone="muted">No quizzes from your teachers right now.</Txt>
+            <Txt tone="muted">{tr('No quizzes from your teachers right now.')}</Txt>
           ) : (
             d.quizzes.map((q) => (
               <Card key={q.id} onPress={q.hasWritten && !q.attempted ? undefined : () => setSheet({ kind: 'quiz', quiz: q })} style={{ gap: space(1.5) }}>
@@ -73,17 +75,17 @@ export default function PracticeHub() {
                   <Txt weight="semibold" style={{ flex: 1 }} numberOfLines={2}>
                     {q.title}
                   </Txt>
-                  {q.attempted ? <Badge label={q.bestScore != null ? `Best ${q.bestScore}%` : 'Done'} tone="success" /> : <Badge label="New" />}
+                  {q.attempted ? <Badge label={q.bestScore != null ? tr('Best {{bestScore}}%', { bestScore: q.bestScore }) : tr('Done')} tone="success" /> : <Badge label={tr('New')} />}
                 </View>
                 <Txt variant="small" tone="muted">
                   {[q.subject, q.teacher, `${q.questions} questions`, q.minutes ? `${q.minutes} min` : null].filter(Boolean).join(' · ')}
                 </Txt>
-                {q.hasWritten && !q.attempted ? <Notice tone="primary" text="This quiz has written answers. Open it on the student website." /> : null}
+                {q.hasWritten && !q.attempted ? <Notice tone="primary" text={tr('This quiz has written answers. Open it on the student website.')} /> : null}
               </Card>
             ))
           )}
 
-          <Section title="Past exam questions" />
+          <Section title={tr('Past exam questions')} />
           {d.banks.map((b) => (
             <Card key={b.examBody} onPress={() => setSheet({ kind: 'past', bank: b })} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
               <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -94,32 +96,32 @@ export default function PracticeHub() {
               <View style={{ flex: 1 }}>
                 <Txt weight="semibold">{b.label}</Txt>
                 <Txt variant="small" tone="muted">
-                  {b.total.toLocaleString()} questions · {b.subjects.length} subjects
+                  {tr('{{toLocaleString}} questions · {{length}} subjects', { toLocaleString: b.total.toLocaleString(), length: b.subjects.length })}
                 </Txt>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={c.muted} />
+              <Ionicons name="chevron-forward" size={18} color={c.muted} style={flipX} />
             </Card>
           ))}
 
           {d.ai.available ? (
             <>
-              <Section title="AI quiz" />
+              <Section title={tr('AI quiz')} />
               <Card onPress={d.ai.blocked || d.ai.remaining <= 0 ? undefined : () => setSheet({ kind: 'ai' })} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
                 <Ionicons name="sparkles" size={26} color={c.primary} />
                 <View style={{ flex: 1 }}>
-                  <Txt weight="semibold">Make a quiz on any topic</Txt>
+                  <Txt weight="semibold">{tr('Make a quiz on any topic')}</Txt>
                   <Txt variant="small" tone="muted">
                     {d.ai.blocked || (d.ai.remaining <= 0 ? 'No AI quizzes left today. Try again tomorrow.' : `${d.ai.remaining} of ${d.ai.limit} left today`)}
                   </Txt>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={c.muted} />
+                <Ionicons name="chevron-forward" size={18} color={c.muted} style={flipX} />
               </Card>
             </>
           ) : null}
 
           {d.recent.length ? (
             <>
-              <Section title="Recent results" />
+              <Section title={tr('Recent results')} />
               <Card style={{ gap: space(2.5) }}>
                 {d.recent.slice(0, 8).map((r) => (
                   <Pressable key={r.id} onPress={() => router.push({ pathname: '/student/practice/[id]', params: { id: r.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
@@ -136,7 +138,7 @@ export default function PracticeHub() {
               </Card>
             </>
           ) : null}
-          {!d.quizzes.length && !d.banks.length && !d.ai.available ? <Empty title="Nothing to practise yet" text="Check back soon." /> : null}
+          {!d.quizzes.length && !d.banks.length && !d.ai.available ? <Empty title={tr('Nothing to practise yet')} text={tr('Check back soon.')} /> : null}
         </>
       )}
 
@@ -178,7 +180,7 @@ function StartSheet({ sheet, hub, onClose }: { sheet: NonNullable<Sheet>; hub: H
   const title = sheet.kind === 'quiz' ? sheet.quiz.title : sheet.kind === 'past' ? sheet.bank.label : 'AI quiz'
   return (
     <Screen>
-      <PageHeader title={title} right={<Button title="Close" variant="ghost" onPress={onClose} />} />
+      <PageHeader title={title} right={<Button title={tr('Close')} variant="ghost" onPress={onClose} />} />
       {sheet.kind === 'quiz' ? <QuizForm quiz={sheet.quiz} busy={busy} go={go} /> : sheet.kind === 'past' ? <PastForm bank={sheet.bank} busy={busy} go={go} /> : <AiForm hub={hub} busy={busy} go={go} />}
       {error ? <Notice tone="danger" text={error} /> : null}
     </Screen>
@@ -194,18 +196,18 @@ function QuizForm({ quiz, busy, go }: FormProps & { quiz: TeacherQuiz }) {
   return (
     <>
       <Txt tone="muted">
-        {quiz.subject} · set by {quiz.teacher} · {quiz.questions} questions{quiz.minutes ? ` · ${quiz.minutes} min` : ''}
+        {tr('{{subject}} · set by {{teacher}} · {{questions}} questions{{value}}', { subject: quiz.subject, teacher: quiz.teacher, questions: quiz.questions, value: quiz.minutes ? tr('· {{minutes}} min', { minutes: quiz.minutes }) : '' })}
       </Txt>
       {quiz.description ? <Txt>{quiz.description}</Txt> : null}
       {!quiz.attempted ? (
-        <Notice tone="warning" text="This first try is the one your teacher sees. It's timed, and the AI Tutor pauses until you finish. After that you can replay it as much as you like." />
+        <Notice tone="warning" text={tr('This first try is the one your teacher sees. It\'s timed, and the AI Tutor pauses until you finish. After that you can replay it as much as you like.')} />
       ) : !quiz.resultsReleased ? (
-        <Txt tone="muted">Replays are timed. Answers show once your teacher releases the results.</Txt>
+        <Txt tone="muted">{tr('Replays are timed. Answers show once your teacher releases the results.')}</Txt>
       ) : (
         <ModePicker value={mode} onChange={setMode} seconds={quiz.minutes ? quiz.minutes * 60 : quiz.questions * 60} />
       )}
-      {quiz.needsPasscode ? <Field label="Passcode" value={passcode} onChangeText={setPasscode} placeholder="From your teacher" autoCapitalize="none" /> : null}
-      <Button title={quiz.attempted ? 'Replay quiz' : 'Start quiz'} loading={busy} disabled={quiz.needsPasscode && !passcode.trim()} onPress={() => void go({ kind: 'QUIZ', examId: quiz.id, passcode: passcode.trim() || undefined, mode })} />
+      {quiz.needsPasscode ? <Field label={tr('Passcode')} value={passcode} onChangeText={setPasscode} placeholder={tr('From your teacher')} autoCapitalize="none" /> : null}
+      <Button title={quiz.attempted ? tr('Replay quiz') : tr('Start quiz')} loading={busy} disabled={quiz.needsPasscode && !passcode.trim()} onPress={() => void go({ kind: 'QUIZ', examId: quiz.id, passcode: passcode.trim() || undefined, mode })} />
     </>
   )
 }
@@ -222,7 +224,7 @@ function PastForm({ bank, busy, go }: FormProps & { bank: Bank }) {
   const n = counts.includes(count) ? count : counts[counts.length - 1]
   return (
     <>
-      <Label text="Subject" />
+      <Label text={tr('Subject')} />
       <Chips
         options={bank.subjects.map((x) => x.subject)}
         value={subject}
@@ -234,14 +236,14 @@ function PastForm({ bank, busy, go }: FormProps & { bank: Bank }) {
       />
       {s?.years.length ? (
         <>
-          <Label text="Year" />
+          <Label text={tr('Year')} />
           <Chips options={['Any' as const, ...[...s.years].sort((a, b) => b - a)]} value={year} onChange={setYear} />
         </>
       ) : null}
-      <Label text="Questions" />
+      <Label text={tr('Questions')} />
       <Chips options={counts} value={n} onChange={setCount} />
       <ModePicker value={mode} onChange={setMode} seconds={bank.secondsPerQuestion * n} />
-      <Button title="Start" loading={busy} disabled={!s} onPress={() => void go({ kind: 'PAST', examBody: bank.examBody, subject, year: year === 'Any' ? undefined : year, count: n, mode })} />
+      <Button title={tr('Start')} loading={busy} disabled={!s} onPress={() => void go({ kind: 'PAST', examBody: bank.examBody, subject, year: year === 'Any' ? undefined : year, count: n, mode })} />
     </>
   )
 }
@@ -256,18 +258,18 @@ function AiForm({ hub, busy, go }: FormProps & { hub: Hub }) {
   return (
     <>
       <Txt tone="muted">
-        {hub.ai.remaining} of {hub.ai.limit} AI quizzes left today · {hub.ai.classLevel}
+        {tr('{{remaining}} of {{limit}} AI quizzes left today · {{classLevel}}', { remaining: hub.ai.remaining, limit: hub.ai.limit, classLevel: hub.ai.classLevel })}
       </Txt>
-      <Label text="Subject" />
+      <Label text={tr('Subject')} />
       <Chips options={hub.ai.subjects} value={subject} onChange={setSubject} wrap />
-      <Field label="Topic (optional)" value={topic} onChangeText={setTopic} placeholder="e.g. Quadratic equations, Photosynthesis" maxLength={200} />
-      <Label text="Difficulty" />
+      <Field label={tr('Topic (optional)')} value={topic} onChangeText={setTopic} placeholder={tr('e.g. Quadratic equations, Photosynthesis')} maxLength={200} />
+      <Label text={tr('Difficulty')} />
       <Chips options={['easy', 'medium', 'hard'] as const} value={difficulty} onChange={setDifficulty} />
-      <Label text="Questions" />
+      <Label text={tr('Questions')} />
       <Chips options={counts} value={count} onChange={setCount} />
       <ModePicker value={mode} onChange={setMode} seconds={60 * count} />
-      <Button title="Make my quiz" loading={busy} disabled={!subject} onPress={() => void go({ kind: 'AI', subject, topic: topic.trim() || undefined, difficulty, count, mode })} />
-      {busy ? <Txt variant="small" tone="muted" style={{ textAlign: 'center' }}>Writing your questions… this can take a few seconds.</Txt> : null}
+      <Button title={tr('Make my quiz')} loading={busy} disabled={!subject} onPress={() => void go({ kind: 'AI', subject, topic: topic.trim() || undefined, difficulty, count, mode })} />
+      {busy ? <Txt variant="small" tone="muted" style={{ textAlign: 'center' }}>{tr('Writing your questions… this can take a few seconds.')}</Txt> : null}
     </>
   )
 }
@@ -309,7 +311,7 @@ function ModePicker({ value, onChange, seconds }: { value: Mode; onChange: (m: M
   ]
   return (
     <View style={{ gap: space(2) }}>
-      <Label text="Mode" />
+      <Label text={tr('Mode')} />
       {modes.map((o) => {
         const on = o.m === value
         return (

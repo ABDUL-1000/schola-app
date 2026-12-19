@@ -10,6 +10,7 @@ import type { Step } from '../engine'
 import { buzz, speak } from '../voice'
 import { canListen, listen } from '../listen'
 
+import { tr } from '@/core/i18n'
 /**
  * One screen per step type. The player (player.tsx) decides what happens after a right or
  * wrong answer; a step only reports it:
@@ -53,7 +54,7 @@ export function Picture({ value, size }: { value?: string; size: number }) {
 export function HearButton({ text, audio, size = 56 }: { text?: string; audio: Record<string, string>; size?: number }) {
   if (!text) return null
   return (
-    <Raised color="ocean" radius={size} onPress={() => hear(text, audio)} label="Hear it again" faceStyle={{ width: size, height: size }}>
+    <Raised color="ocean" radius={size} onPress={() => hear(text, audio)} label={tr('Hear it again')} faceStyle={{ width: size, height: size }}>
       <Ionicons name="volume-high" size={size * 0.5} color={kidColors.white} />
     </Raised>
   )
@@ -131,7 +132,7 @@ function SayStep({ step, audio }: Props<'say'>) {
   return (
     <View style={{ alignItems: 'center', gap: 18 }}>
       {step.image || step.show ? (
-        <Pressable onPress={() => hear(step.text, audio)} accessibilityRole="button" accessibilityLabel="Hear it again" style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.xl, padding: 18, minWidth: size, alignItems: 'center', gap: 8 }, kidShadow]}>
+        <Pressable onPress={() => hear(step.text, audio)} accessibilityRole="button" accessibilityLabel={tr('Hear it again')} style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.xl, padding: 18, minWidth: size, alignItems: 'center', gap: 8 }, kidShadow]}>
           <Picture value={step.image} size={size} />
           {step.show ? <Picture value={step.show} size={step.image ? size * 0.5 : size} /> : null}
         </Pressable>
@@ -190,7 +191,7 @@ function ChooseStep({ step, stage, audio, tone, onRight, onWrong }: Props<'choos
               onPress={() => tap(i)}
               width={tile}
               height={tile}
-              label={c.label || c.sound || `Choice ${i + 1}`}
+              label={c.label || c.sound || tr('Choice {{value}}', { value: i + 1 })}
             >
               {c.image ? <Picture value={c.image} size={tile * 0.7} /> : null}
               {c.label ? (
@@ -368,7 +369,7 @@ function BuildStep({ step, stage, audio, tone, onRight, onWrong }: Props<'build'
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
         {tiles.map((t) => (
-          <AnswerTile key={t.id} color="sun" faded={used.includes(t.id)} pulse={(stage === 'hint' || stage === 'shown') && nextTile?.id === t.id} shakeKey={shake[t.id]} onPress={() => tap(t)} width={tileSize} height={tileSize} label={`Letter ${t.ch}`}>
+          <AnswerTile key={t.id} color="sun" faded={used.includes(t.id)} pulse={(stage === 'hint' || stage === 'shown') && nextTile?.id === t.id} shakeKey={shake[t.id]} onPress={() => tap(t)} width={tileSize} height={tileSize} label={tr('Letter {{ch}}', { ch: t.ch })}>
             <KidText weight="bold" color={kidColors.white} style={{ fontSize: tileSize * 0.55 }}>
               {t.ch}
             </KidText>
@@ -433,9 +434,9 @@ function TraceStep({ step, audio, tone, onDone }: Props<'trace'>) {
           </Svg>
         </View>
       </View>
-      <Raised color="locked" onPress={() => { setLines([]); setDrawn(0) }} label="Clear" faceStyle={{ paddingHorizontal: 22, height: 48, flexDirection: 'row', gap: 8, backgroundColor: kidColors.white }}>
+      <Raised color="locked" onPress={() => { setLines([]); setDrawn(0) }} label={tr('Clear')} faceStyle={{ paddingHorizontal: 22, height: 48, flexDirection: 'row', gap: 8, backgroundColor: kidColors.white }}>
         <Ionicons name="refresh" size={22} color={kidColors.ink} />
-        <KidText weight="bold">Again</KidText>
+        <KidText weight="bold">{tr('Again')}</KidText>
       </Raised>
     </View>
   )
@@ -484,7 +485,7 @@ function SpeakStep({ step, stage, audio, tone, onRight, onWrong, onDone, scoring
   return (
     <View style={{ alignItems: 'center', gap: 20 }}>
       <Prompt text={step.prompt} audio={audio} />
-      <Pressable onPress={() => hear(step.expect, audio)} accessibilityRole="button" accessibilityLabel={`Hear ${step.expect}`} style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.xl, padding: 20, alignItems: 'center', gap: 10, minWidth: 220 }, kidShadow]}>
+      <Pressable onPress={() => hear(step.expect, audio)} accessibilityRole="button" accessibilityLabel={tr('Hear {{expect}}', { expect: step.expect })} style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.xl, padding: 20, alignItems: 'center', gap: 10, minWidth: 220 }, kidShadow]}>
         {step.image ? <Picture value={step.image} size={short ? 110 : 160} /> : null}
         <KidText weight="bold" center style={{ fontSize: [...step.expect].length <= 4 ? 64 : 34 }}>
           {step.expect}
@@ -502,7 +503,7 @@ function SpeakStep({ step, stage, audio, tone, onRight, onWrong, onDone, scoring
             if (stage === 'shown') onRight('Great talking!')
             else onDone()
           }}
-          label="I said it"
+          label={tr('I said it')}
           faceStyle={{ paddingHorizontal: 28, height: 72, flexDirection: 'row', gap: 10 }}
         >
           <Ionicons name={said || done ? 'checkmark' : 'mic'} size={32} color={kidColors.white} />
@@ -515,7 +516,7 @@ function SpeakStep({ step, stage, audio, tone, onRight, onWrong, onDone, scoring
           <View style={{ width: 150, height: 150, alignItems: 'center', justifyContent: 'center' }}>
             {/* The ring grows with the child's voice while listening. */}
             {listening ? <View pointerEvents="none" style={{ position: 'absolute', width: 120 + level * 30, height: 120 + level * 30, borderRadius: 90, backgroundColor: kidColors[tone], opacity: 0.25 }} /> : null}
-            <Raised color={done ? 'leaf' : listening ? 'coral' : tone} radius={60} onPress={mode === 'checking' || done ? undefined : () => void go()} label={listening ? 'Listening. Tap when you are done' : 'Tap and say it'} faceStyle={{ width: 110, height: 104 }}>
+            <Raised color={done ? 'leaf' : listening ? 'coral' : tone} radius={60} onPress={mode === 'checking' || done ? undefined : () => void go()} label={listening ? tr('Listening. Tap when you are done') : tr('Tap and say it')} faceStyle={{ width: 110, height: 104 }}>
               <Ionicons name={done ? 'checkmark' : listening ? 'ear' : 'mic'} size={52} color={kidColors.white} />
             </Raised>
           </View>
@@ -592,10 +593,10 @@ function PageStep({ step, audio, tone }: Props<'page'>) {
           ),
         )}
       </View>
-      <Raised color="ocean" onPress={() => setReading((n) => n + 1)} label="Read it again" faceStyle={{ paddingHorizontal: 22, height: 52, flexDirection: 'row', gap: 8 }}>
+      <Raised color="ocean" onPress={() => setReading((n) => n + 1)} label={tr('Read it again')} faceStyle={{ paddingHorizontal: 22, height: 52, flexDirection: 'row', gap: 8 }}>
         <Ionicons name="volume-high" size={22} color={kidColors.white} />
         <KidText weight="bold" color={kidColors.white}>
-          Read it again
+          {tr('Read it again')}
         </KidText>
       </Raised>
     </View>

@@ -10,6 +10,7 @@ import { Button, Txt, useColors } from './ui'
 import { radius, space } from './theme'
 import { Logo } from '@/features/logo'
 
+import { tr } from '@/core/i18n'
 /**
  * Keeping the app up to date.
  *
@@ -120,14 +121,14 @@ function UpdateReadyBar({ onLater }: { onLater: () => void }) {
     >
       <Ionicons name="sparkles-outline" size={20} color={c.primary} />
       <Txt weight="medium" style={{ flex: 1 }}>
-        A new version is ready
+        {tr('A new version is ready')}
       </Txt>
       <Pressable onPress={onLater} hitSlop={8} accessibilityRole="button">
-        <Txt tone="muted">Later</Txt>
+        <Txt tone="muted">{tr('Later')}</Txt>
       </Pressable>
       <Pressable onPress={() => void Updates.reloadAsync()} hitSlop={8} accessibilityRole="button">
         <Txt weight="semibold" style={{ color: c.primary }}>
-          Restart
+          {tr('Restart')}
         </Txt>
       </Pressable>
     </View>
@@ -143,12 +144,12 @@ function UpdateRequired({ url, version }: { url: string | null; version: string 
       <Logo height={40} />
       <Ionicons name="cloud-download-outline" size={48} color={c.primary} />
       <Txt variant="title" style={{ textAlign: 'center' }}>
-        Please update Schola
+        {tr('Please update Schola')}
       </Txt>
       <Txt tone="muted" style={{ textAlign: 'center' }}>
-        This version{version ? ` (${version})` : ''} is no longer supported. Update to keep following school work and learning.
+        {tr('This version{{value}} is no longer supported. Update to keep following school work and learning.', { value: version ? ` (${version})` : '' })}
       </Txt>
-      {url ? <Button title={Platform.OS === 'ios' ? 'Open the App Store' : 'Update now'} onPress={() => void Linking.openURL(url)} /> : null}
+      {url ? <Button title={Platform.OS === 'ios' ? tr('Open the App Store') : tr('Update now')} onPress={() => void Linking.openURL(url)} /> : null}
     </View>
   )
 }

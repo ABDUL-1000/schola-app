@@ -10,7 +10,9 @@ import { radius, space } from '@/core/theme'
 import { Markdown } from '@/features/markdown'
 import { checkAnswer, clock, explainQuestion, saveAnswers, submitPractice, useSession } from '@/features/student/practice'
 import type { FinishedSession, LiveSession, Question } from '@/features/student/practice'
+import { flipX } from '@/core/rtl'
 
+import { tr } from '@/core/i18n'
 /** One CBT test: answering it, or the score and review once it's submitted. */
 export default function PracticeSession() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -19,7 +21,7 @@ export default function PracticeSession() {
   if (session.error || !session.data)
     return (
       <Screen>
-        <PageHeader title="Practice" onBack={() => router.back()} />
+        <PageHeader title={tr('Practice')} onBack={() => router.back()} />
         <Notice tone="danger" text={errorText(session.error, "Couldn't open this test")} />
       </Screen>
     )
@@ -69,7 +71,7 @@ function Live({ s }: { s: LiveSession }) {
         qc.setQueryData(['practice', 'session', s.id], r)
         void qc.invalidateQueries({ queryKey: ['practice', 'hub'] })
         void qc.invalidateQueries({ queryKey: ['ai-tutor', 'status'] })
-        if (auto) Alert.alert("Time's up!", 'Your answers were submitted.')
+        if (auto) Alert.alert(tr('Time\'s up!'), tr('Your answers were submitted.'))
       } catch (e) {
         done.current = false
         setError(errorText(e, "Couldn't submit. Check your connection and try again."))
@@ -123,7 +125,7 @@ function Live({ s }: { s: LiveSession }) {
 
   const confirmSubmit = () => {
     const skipped = total - answered
-    Alert.alert('Submit your answers?', skipped ? `You haven't answered ${skipped} question${skipped === 1 ? '' : 's'}.` : 'You answered every question.', [
+    Alert.alert(tr('Submit your answers?'), skipped ? tr('You haven\'t answered {{skipped}} question{{value}}.', { skipped: skipped, value: skipped === 1 ? '' : 's' }) : tr('You answered every question.'), [
       { text: 'Keep going', style: 'cancel' },
       { text: 'Submit', onPress: () => void submit() },
     ])
@@ -132,7 +134,7 @@ function Live({ s }: { s: LiveSession }) {
   const leave = () =>
     practice || !deadline
       ? router.back()
-      : Alert.alert('Leave this test?', "Your answers are saved, but the timer keeps running. You can come back from Practice.", [
+      : Alert.alert(tr('Leave this test?'), tr('Your answers are saved, but the timer keeps running. You can come back from Practice.'), [
           { text: 'Stay', style: 'cancel' },
           { text: 'Leave', style: 'destructive', onPress: () => router.back() },
         ])
@@ -164,7 +166,7 @@ function Live({ s }: { s: LiveSession }) {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: space(4), gap: space(3) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Txt tone="muted" weight="semibold" style={{ flex: 1 }}>
-            Question {index + 1} of {total}
+            {tr('Question {{value}} of {{total}}', { value: index + 1, total: total })}
           </Txt>
           {q.year ? <Badge label={String(q.year)} tone="muted" /> : null}
         </View>
@@ -201,12 +203,12 @@ function Live({ s }: { s: LiveSession }) {
       </ScrollView>
 
       <View style={{ flexDirection: 'row', gap: space(2), padding: space(3), borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.card }}>
-        <Button title="" variant="outline" icon={<Ionicons name="chevron-back" size={20} color={c.primary} />} disabled={index === 0} onPress={() => setIndex(index - 1)} style={{ width: 52 }} />
+        <Button title="" variant="outline" icon={<Ionicons name="chevron-back" size={20} color={c.primary} style={flipX} />} disabled={index === 0} onPress={() => setIndex(index - 1)} style={{ width: 52 }} />
         <Button title={`${answered}/${total}`} variant="outline" icon={<Ionicons name="grid-outline" size={18} color={c.primary} />} onPress={() => setGrid(true)} style={{ flex: 1 }} />
         {index < total - 1 ? (
-          <Button title="Next" onPress={() => setIndex(index + 1)} style={{ flex: 1 }} />
+          <Button title={tr('Next')} onPress={() => setIndex(index + 1)} style={{ flex: 1 }} />
         ) : (
-          <Button title="Submit" onPress={confirmSubmit} loading={submitting} style={{ flex: 1 }} />
+          <Button title={tr('Submit')} onPress={confirmSubmit} loading={submitting} style={{ flex: 1 }} />
         )}
       </View>
 
@@ -214,7 +216,7 @@ function Live({ s }: { s: LiveSession }) {
         <Pressable onPress={() => setGrid(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
           <Pressable style={{ backgroundColor: c.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space(4), gap: space(3), maxHeight: '70%' }}>
             <Txt variant="subtitle" weight="semibold">
-              Questions
+              {tr('Questions')}
             </Txt>
             <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
               {s.questions.map((x, i) => {
@@ -237,7 +239,7 @@ function Live({ s }: { s: LiveSession }) {
                 )
               })}
             </ScrollView>
-            <Button title="Submit test" onPress={() => { setGrid(false); confirmSubmit() }} loading={submitting} />
+            <Button title={tr('Submit test')} onPress={() => { setGrid(false); confirmSubmit() }} loading={submitting} />
           </Pressable>
         </Pressable>
       </Modal>
@@ -259,22 +261,22 @@ function Review({ s }: { s: FinishedSession }) {
               {percent}%
             </Txt>
             <Txt weight="semibold">
-              {s.score} of {s.total} correct
+              {tr('{{score}} of {{total}} correct', { score: s.score, total: s.total })}
             </Txt>
           </>
         ) : (
-          <Txt weight="semibold">Submitted</Txt>
+          <Txt weight="semibold">{tr('Submitted')}</Txt>
         )}
         <Txt variant="small" tone="muted">
           {[`${s.answered} answered`, s.skipped ? `${s.skipped} skipped` : null, s.durationSec ? clock(s.durationSec) : null].filter(Boolean).join(' · ')}
         </Txt>
       </Card>
-      {!s.reveal ? <Notice tone="primary" text="Your teacher will release the answers later. Check back then." /> : null}
-      <Button title="Back to practice" variant="outline" onPress={() => router.replace('/student/practice' as Href)} />
+      {!s.reveal ? <Notice tone="primary" text={tr('Your teacher will release the answers later. Check back then.')} /> : null}
+      <Button title={tr('Back to practice')} variant="outline" onPress={() => router.replace('/student/practice' as Href)} />
       {s.reveal ? (
         <>
           <Txt variant="subtitle" weight="semibold" style={{ marginTop: space(2) }}>
-            Review &amp; solutions
+            {tr('Review & solutions')}
           </Txt>
           {s.questions.map((q, i) => (
             <ReviewCard key={q.id} n={i + 1} q={q} session={s} />
@@ -312,7 +314,7 @@ function ReviewCard({ n, q, session }: { n: number; q: Question; session: Finish
     <Card style={{ gap: space(2) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Txt tone="muted" weight="semibold" style={{ flex: 1 }}>
-          Question {n}
+          {tr('Question {{n}}', { n: n })}
         </Txt>
         <Badge label={status} tone={status === 'Correct' ? 'success' : status === 'Wrong' ? 'danger' : 'muted'} />
       </View>
@@ -334,13 +336,13 @@ function ReviewCard({ n, q, session }: { n: number; q: Question; session: Finish
           <Markdown text={solution} />
         </View>
       ) : (
-        <Button title="Show solution" variant="ghost" loading={busy} onPress={explain} icon={<Ionicons name="bulb-outline" size={18} color={c.primary} />} />
+        <Button title={tr('Show solution')} variant="ghost" loading={busy} onPress={explain} icon={<Ionicons name="bulb-outline" size={18} color={c.primary} />} />
       )}
       {error ? <Notice tone="danger" text={error} /> : null}
       <Pressable onPress={askTutor} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
         <Ionicons name="sparkles-outline" size={16} color={c.primary} />
         <Txt variant="small" weight="semibold" style={{ color: c.primary }}>
-          Ask the AI tutor
+          {tr('Ask the AI tutor')}
         </Txt>
       </Pressable>
     </Card>

@@ -83,7 +83,7 @@ export interface ResultSession {
 }
 export type Slot = 'ca1' | 'ca2' | 'ca3' | 'assignment' | 'exam'
 export interface ReportCard {
-  school: { schoolName: string; logo: string | null; address: string | null; city: string | null; state: string | null; phone: string | null; email: string | null }
+  school: { schoolName: string; logo: string | null; address: string | null; city: string | null; state: string | null; phone: string | null; email: string | null; language?: string | null }
   student: { fullname: string; regNumber: string | null; gender: string | null; className: string; profileImage: string | null }
   term: { name: string; sessionName: string }
   reportColumns: { slot: Slot; name: string; maxScore: number }[]

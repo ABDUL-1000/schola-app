@@ -9,6 +9,7 @@ import { Button, Empty, Loading, Notice, PageHeader, Screen, Txt, useColors } fr
 import { fonts, radius, space } from '@/core/theme'
 import { Markdown } from '@/features/markdown'
 
+import { tr } from '@/core/i18n'
 interface Status {
   available: boolean
   blocked: { reason: string; message: string } | null
@@ -77,7 +78,7 @@ export default function Tutor() {
   }
 
   const remove = (id: string) =>
-    Alert.alert('Delete this chat?', 'This cannot be undone.', [
+    Alert.alert(tr('Delete this chat?'), tr('This cannot be undone.'), [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -98,14 +99,14 @@ export default function Tutor() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={{ paddingHorizontal: space(4), paddingTop: space(2) }}>
           <PageHeader
-            title="AI Tutor"
-            subtitle={s ? `${s.remaining} of ${s.limit} questions left today` : undefined}
+            title={tr('AI Tutor')}
+            subtitle={s ? tr('{{remaining}} of {{limit}} questions left today', { remaining: s.remaining, limit: s.limit }) : undefined}
             right={
               <View style={{ flexDirection: 'row', gap: space(3) }}>
-                <Pressable onPress={() => setHistory(true)} accessibilityRole="button" accessibilityLabel="Past chats" hitSlop={8}>
+                <Pressable onPress={() => setHistory(true)} accessibilityRole="button" accessibilityLabel={tr('Past chats')} hitSlop={8}>
                   <Ionicons name="time-outline" size={24} color={c.text} />
                 </Pressable>
-                <Pressable onPress={() => setActive(null)} accessibilityRole="button" accessibilityLabel="New chat" hitSlop={8}>
+                <Pressable onPress={() => setActive(null)} accessibilityRole="button" accessibilityLabel={tr('New chat')} hitSlop={8}>
                   <Ionicons name="add-circle-outline" size={24} color={c.text} />
                 </Pressable>
               </View>
@@ -115,11 +116,11 @@ export default function Tutor() {
 
         <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ padding: space(4), gap: space(3) }} onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
           {status.isLoading ? <Loading /> : null}
-          {blocked ? <Notice tone="warning" text={s?.blocked?.message || 'The AI tutor is not available for your school right now.'} /> : null}
+          {blocked ? <Notice tone="warning" text={s?.blocked?.message || tr('The AI tutor is not available for your school right now.')} /> : null}
           {!active && !blocked && s ? (
             <View style={{ gap: space(2) }}>
               <Txt variant="subtitle" weight="semibold">
-                What do you need help with?
+                {tr('What do you need help with?')}
               </Txt>
               {STARTERS.map((st) => (
                 <Pressable key={st.title} onPress={() => setText(st.prompt)} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.8 : 1 })}>
@@ -138,7 +139,7 @@ export default function Tutor() {
               <Bubble mine text={pending} />
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
                 <Ionicons name="sparkles" size={16} color={c.primary} />
-                <Txt tone="muted">Thinking…</Txt>
+                <Txt tone="muted">{tr('Thinking…')}</Txt>
               </View>
             </>
           ) : null}
@@ -165,13 +166,13 @@ export default function Tutor() {
               <TextInput
                 value={text}
                 onChangeText={setText}
-                placeholder="Ask your question…"
+                placeholder={tr('Ask your question…')}
                 placeholderTextColor={c.muted}
                 multiline
                 maxLength={4000}
                 style={{ flex: 1, maxHeight: 140, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, paddingHorizontal: space(3), paddingVertical: space(2.5), color: c.text, fontFamily: fonts.regular, fontSize: 15, backgroundColor: c.appBg }}
               />
-              <Pressable onPress={send} disabled={!text.trim() || !!pending || s?.remaining === 0} accessibilityRole="button" accessibilityLabel="Send" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || pending || s?.remaining === 0 ? 0.5 : 1 }}>
+              <Pressable onPress={send} disabled={!text.trim() || !!pending || s?.remaining === 0} accessibilityRole="button" accessibilityLabel={tr('Send')} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', opacity: !text.trim() || pending || s?.remaining === 0 ? 0.5 : 1 }}>
                 <Ionicons name="arrow-up" size={22} color={c.white} />
               </Pressable>
             </View>
@@ -181,11 +182,11 @@ export default function Tutor() {
 
       <Modal visible={history} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setHistory(false)}>
         <Screen>
-          <PageHeader title="Past chats" right={<Button title="Close" variant="ghost" onPress={() => setHistory(false)} />} />
+          <PageHeader title={tr('Past chats')} right={<Button title={tr('Close')} variant="ghost" onPress={() => setHistory(false)} />} />
           {chats.isLoading ? (
             <Loading />
           ) : !chats.data?.chats.length ? (
-            <Empty icon={<Ionicons name="chatbubbles-outline" size={36} color={c.muted} />} title="No chats yet" text="Your questions to the tutor are saved here." />
+            <Empty icon={<Ionicons name="chatbubbles-outline" size={36} color={c.muted} />} title={tr('No chats yet')} text={tr('Your questions to the tutor are saved here.')} />
           ) : (
             chats.data.chats.map((ch) => (
               <Pressable
@@ -206,7 +207,7 @@ export default function Tutor() {
                     {[ch.subject, new Date(ch.updatedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}
                   </Txt>
                 </View>
-                <Pressable onPress={() => remove(ch.id)} accessibilityLabel="Delete chat" hitSlop={8}>
+                <Pressable onPress={() => remove(ch.id)} accessibilityLabel={tr('Delete chat')} hitSlop={8}>
                   <Ionicons name="trash-outline" size={20} color={c.muted} />
                 </Pressable>
               </Pressable>

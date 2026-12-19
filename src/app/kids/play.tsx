@@ -17,6 +17,7 @@ import { WORLDS } from '@/kids/worlds'
 import { kidColors, kidRadius, kidShadow } from '@/kids/theme'
 import { speak } from '@/kids/voice'
 
+import { tr } from '@/core/i18n'
 /** Kids home: the child's rewards, and the worlds to play in. Leaving needs a grown-up. */
 export default function KidsPlay() {
   const learner = useLearner()
@@ -85,7 +86,7 @@ export default function KidsPlay() {
         <ScrollView contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: 48 }}>
           {/* Who's playing, and their rewards */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <Pressable onPress={() => setGate(true)} accessibilityRole="button" accessibilityLabel="Change child (grown-ups)" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Pressable onPress={() => setGate(true)} accessibilityRole="button" accessibilityLabel={tr('Change child (grown-ups)')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <KidAvatar avatar={learner.avatar} name={learner.name} size={56} />
               <KidText size="subtitle" weight="bold">
                 {learner.name}
@@ -94,14 +95,14 @@ export default function KidsPlay() {
             <View style={{ flex: 1 }} />
             <Chip icon="star" color={kidColors.star} value={rewards?.stars ?? 0} label="stars" />
             <Chip icon="ellipse" color={kidColors.sunDepth} value={rewards?.coins ?? 0} label="coins" />
-            <Chip icon="flame" color={kidColors.coral} value={rewards?.streak ?? 0} label="days in a row" />
+            <Chip icon="flame" color={kidColors.coral} value={rewards?.streak ?? 0} label={tr('days in a row')} />
           </View>
 
           {net.isConnected === false ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: kidColors.white, borderRadius: kidRadius.pill, paddingHorizontal: 14, paddingVertical: 6 }}>
               <Ionicons name="cloud-offline" size={18} color={kidColors.inkSoft} />
               <KidText size="small" color={kidColors.inkSoft}>
-                No internet: playing saved lessons
+                {tr('No internet: playing saved lessons')}
               </KidText>
             </View>
           ) : null}
@@ -120,7 +121,7 @@ export default function KidsPlay() {
               <KidText center color={kidColors.coralDepth}>
                 {errorText(catalog.error, 'Could not load the lessons')}
               </KidText>
-              <KidButton title="Try again" icon="refresh" color="ocean" onPress={() => void catalog.refetch()} />
+              <KidButton title={tr('Try again')} icon="refresh" color="ocean" onPress={() => void catalog.refetch()} />
             </View>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>
@@ -164,7 +165,7 @@ export default function KidsPlay() {
           {/* Stickers to collect */}
           {rewards ? (
             <View style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.lg, padding: 18, gap: 12 }, kidShadow]}>
-              <KidText weight="bold">My stickers</KidText>
+              <KidText weight="bold">{tr('My stickers')}</KidText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
                 {rewards.allStickers.map((s) => {
                   const earned = rewards.stickers.some((x) => x.key === s.key)
@@ -198,13 +199,13 @@ export default function KidsPlay() {
           {newSticker ? (
             <View style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.xl, padding: 26, alignItems: 'center', gap: 14, width: 320 }, kidShadow]}>
               <KidText size="title" weight="bold" center>
-                New sticker!
+                {tr('New sticker!')}
               </KidText>
               <StickerBadge k={newSticker.key} earned size={120} />
               <KidText size="subtitle" weight="semibold" center>
                 {newSticker.title}
               </KidText>
-              <KidButton title="Yay!" color={STICKER_LOOK[newSticker.key]?.tone ?? 'sun'} onPress={() => setNewSticker(null)} />
+              <KidButton title={tr('Yay!')} color={STICKER_LOOK[newSticker.key]?.tone ?? 'sun'} onPress={() => setNewSticker(null)} />
             </View>
           ) : null}
         </Pressable>

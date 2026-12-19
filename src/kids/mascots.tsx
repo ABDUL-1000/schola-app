@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing } from 'react-native'
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg'
 
+import { tr } from '@/core/i18n'
 /**
  * The Kids mode guides, drawn in code (tiny, sharp at any size, easy to animate):
  *  - Tobi the tortoise: letter sounds and words (slow and steady, like Ijapa in our stories).
@@ -58,7 +59,7 @@ export function Mascot({ name, mood = 'happy', size = 160, still = false }: { na
 
   const Body = name === 'tobi' ? Tobi : name === 'kiki' ? Kiki : Ada
   return (
-    <Animated.View style={{ width: size, height: size, transform: [{ translateY }, { rotate }] }} accessibilityLabel={`${MASCOTS[name].name} the ${MASCOTS[name].animal}`}>
+    <Animated.View style={{ width: size, height: size, transform: [{ translateY }, { rotate }] }} accessibilityLabel={tr('{{name}} the {{animal}}', { name: MASCOTS[name].name, animal: MASCOTS[name].animal })}>
       <Svg width={size} height={size} viewBox="0 0 200 200">
         <Body mood={mood} />
       </Svg>

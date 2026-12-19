@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useColorScheme } from 'react-native'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -18,16 +19,23 @@ import { colors, darkColors } from '@/core/theme'
 import { loadTheme } from '@/core/appearance'
 import { BrandSplash } from '@/features/brand-splash'
 import { AppUpdates } from '@/core/app-updates'
+import { languageBase, loadLanguage, syncLanguage } from '@/core/i18n'
 
 void SplashScreen.preventAutoHideAsync()
 // Light / dark / same as phone.
 void loadTheme()
+// The language saved on this phone (Arabic also turns the layout right to left).
+const languageReady = loadLanguage().catch(() => 'en')
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 15_000 } },
 })
 
 export default function RootLayout() {
+  const [langReady, setLangReady] = useState(false)
+  useEffect(() => {
+    void languageReady.then(() => setLangReady(true))
+  }, [])
   const [fontsLoaded, fontError] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,
@@ -41,7 +49,7 @@ export default function RootLayout() {
   })
 
   // The native splash stays up until the animated one (BrandSplash) draws its first frame and takes over.
-  if (!fontsLoaded && !fontError) return null
+  if ((!fontsLoaded && !fontError) || !langReady) return null
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -59,6 +67,11 @@ function Navigator() {
   const dark = useColorScheme() === 'dark'
   const c = dark ? darkColors : colors
   const signedIn = status === 'signedIn'
+
+  // Signed in: follow the server's language for this person (their choice, else the school's).
+  useEffect(() => {
+    if (signedIn && role) void syncLanguage(languageBase(role))
+  }, [signedIn, role])
 
   return (
     <>

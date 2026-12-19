@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { BRAND } from '@/core/brand'
 import { fonts } from '@/core/theme'
 
+import { tr } from '@/core/i18n'
 /**
  * Animated splash. It starts on exactly the frame the phone's own splash shows (same navy, same
  * mark, same size), then the cover swings open on its spine, the pages lift, "schola" rises in,
@@ -97,7 +98,7 @@ export function BrandSplash({ ready }: { ready: boolean }) {
       <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
         <View style={{ alignItems: 'center', transform: [{ translateY: markH / 2 + 40 }] }}>
         <Animated.Text style={[styles.word, { opacity: word, transform: [{ translateY: wordRise }] }]}>schola</Animated.Text>
-        <Animated.Text style={[styles.tag, { opacity: tag }]}>PARENTS · STUDENTS</Animated.Text>
+        <Animated.Text style={[styles.tag, { opacity: tag }]}>{tr('PARENTS · STUDENTS')}</Animated.Text>
         </View>
       </View>
     </Animated.View>

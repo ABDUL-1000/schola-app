@@ -11,6 +11,7 @@ import { space } from '@/core/theme'
 import { payFee, quoteFee, useBills, verifyFee } from '@/features/school/api'
 import type { Bill, FeeQuote } from '@/features/school/api'
 
+import { tr } from '@/core/i18n'
 type Check = { status: 'SUCCESSFUL' | 'PENDING' | 'FAILED'; message: string }
 
 /**
@@ -68,7 +69,7 @@ export default function FeesScreen() {
 
   return (
     <Screen refreshing={bills.isRefetching} onRefresh={() => void bills.refetch()}>
-      <PageHeader title="School fees" subtitle={name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/parent'))} />
+      <PageHeader title={tr('School fees')} subtitle={name} onBack={() => (router.canGoBack() ? router.back() : router.replace('/parent'))} />
       {result ? <Notice tone={result.status === 'SUCCESSFUL' ? 'success' : result.status === 'PENDING' ? 'primary' : 'danger'} text={result.message} /> : null}
 
       {bills.isLoading ? (
@@ -76,11 +77,11 @@ export default function FeesScreen() {
       ) : bills.error ? (
         <Notice tone="danger" text={errorText(bills.error, "Couldn't load the bills")} />
       ) : !list.length ? (
-        <Empty icon={<Ionicons name="wallet-outline" size={36} color={c.muted} />} title="No bills yet" text="School fee bills show here once the school sends them." />
+        <Empty icon={<Ionicons name="wallet-outline" size={36} color={c.muted} />} title={tr('No bills yet')} text={tr('School fee bills show here once the school sends them.')} />
       ) : (
         <>
           <Card style={{ gap: 2 }}>
-            <Txt tone="muted">Still to pay</Txt>
+            <Txt tone="muted">{tr('Still to pay')}</Txt>
             <Txt variant="display" weight="semibold" style={{ color: owed > 0 ? c.warning : c.success }}>
               {naira(owed)}
             </Txt>
@@ -94,7 +95,7 @@ export default function FeesScreen() {
       {payments.length ? (
         <>
           <Txt variant="subtitle" weight="semibold" style={{ marginTop: space(2) }}>
-            Payments
+            {tr('Payments')}
           </Txt>
           <Card style={{ gap: space(2.5) }}>
             {payments.map((p) => (
@@ -105,7 +106,7 @@ export default function FeesScreen() {
                     {[p.bill, new Date(p.paymentDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }), p.receiptNumber].filter(Boolean).join(' · ')}
                   </Txt>
                 </View>
-                <Badge label={p.status === 'SUCCESSFUL' || p.status === 'COMPLETED' ? 'Paid' : p.status.toLowerCase()} tone={p.status === 'SUCCESSFUL' || p.status === 'COMPLETED' ? 'success' : p.status === 'PENDING' ? 'warning' : 'muted'} />
+                <Badge label={p.status === 'SUCCESSFUL' || p.status === 'COMPLETED' ? tr('Paid') : p.status.toLowerCase()} tone={p.status === 'SUCCESSFUL' || p.status === 'COMPLETED' ? 'success' : p.status === 'PENDING' ? 'warning' : 'muted'} />
               </View>
             ))}
           </Card>
@@ -164,7 +165,7 @@ function BillCard({ child, bill, onPay }: { child: string; bill: Bill; onPay: (b
             </Txt>
           ) : null}
         </View>
-        <Badge label={balance <= 0 ? 'Paid' : bill.totalPaid > 0 ? 'Part paid' : 'Unpaid'} tone={balance <= 0 ? 'success' : bill.isOverdue ? 'danger' : 'warning'} />
+        <Badge label={balance <= 0 ? tr('Paid') : bill.totalPaid > 0 ? tr('Part paid') : tr('Unpaid')} tone={balance <= 0 ? 'success' : bill.isOverdue ? 'danger' : 'warning'} />
       </View>
 
       {bill.items?.length ? (
@@ -181,16 +182,16 @@ function BillCard({ child, bill, onPay }: { child: string; bill: Bill; onPay: (b
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: space(3), borderTopWidth: 1, borderTopColor: c.border, paddingTop: space(2) }}>
-        <Amount label="Billed" value={bill.totalBilled} />
-        <Amount label="Paid" value={bill.totalPaid} />
-        <Amount label="Balance" value={balance} strong />
+        <Amount label={tr('Billed')} value={bill.totalBilled} />
+        <Amount label={tr('Paid')} value={bill.totalPaid} />
+        <Amount label={tr('Balance')} value={balance} strong />
       </View>
       {bill.warningNotice ? <Notice tone="warning" text={bill.warningNotice} /> : null}
 
-      {balance > 0 && !open ? <Button title={`Pay ${naira(balance)}`} icon={<Ionicons name="card-outline" size={18} color={c.white} />} onPress={() => setOpen(true)} /> : null}
+      {balance > 0 && !open ? <Button title={tr('Pay {{value}}', { value: naira(balance) })} icon={<Ionicons name="card-outline" size={18} color={c.white} />} onPress={() => setOpen(true)} /> : null}
       {open ? (
         <View style={{ gap: space(2) }}>
-          <Field label="Amount to pay (₦)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" error={amount && !valid ? `Enter up to ${naira(balance)}` : undefined} />
+          <Field label={tr('Amount to pay (₦)')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" error={amount && !valid ? `Enter up to ${naira(balance)}` : undefined} />
           {valid && quote ? (
             <View style={{ gap: 4 }}>
               {quote.charges > 0 ? (
@@ -203,7 +204,7 @@ function BillCard({ child, bill, onPay }: { child: string; bill: Bill; onPay: (b
               ) : null}
               <View style={{ flexDirection: 'row' }}>
                 <Txt weight="semibold" style={{ flex: 1 }}>
-                  You pay
+                  {tr('You pay')}
                 </Txt>
                 <Txt weight="semibold">{naira(quote.total)}</Txt>
               </View>
@@ -211,11 +212,11 @@ function BillCard({ child, bill, onPay }: { child: string; bill: Bill; onPay: (b
           ) : null}
           {error ? <Notice tone="danger" text={error} /> : null}
           <View style={{ flexDirection: 'row', gap: space(2) }}>
-            <Button title="Cancel" variant="outline" onPress={() => setOpen(false)} style={{ flex: 1 }} />
-            <Button title="Pay now" onPress={go} loading={busy} disabled={!valid} style={{ flex: 2 }} />
+            <Button title={tr('Cancel')} variant="outline" onPress={() => setOpen(false)} style={{ flex: 1 }} />
+            <Button title={tr('Pay now')} onPress={go} loading={busy} disabled={!valid} style={{ flex: 2 }} />
           </View>
           <Txt variant="small" tone="muted" style={{ textAlign: 'center' }}>
-            Secured by Paystack. You&apos;ll come back here after paying.
+            {tr('Secured by Paystack. You\'ll come back here after paying.')}
           </Txt>
         </View>
       ) : null}

@@ -14,6 +14,7 @@ import { skillLabel } from '@/kids/engine'
 import { checkPayment, payPlan, quotePlan, usePlans, useReport } from '@/kids/api'
 import type { LearnReport, PaymentCheck, PlanPeriod, PlanTrack, PlansOverview } from '@/kids/api'
 
+import { tr } from '@/core/i18n'
 /**
  * Schola Learn for grown-ups: each child's progress and the plans that open every lesson.
  * Paying opens Paystack in the phone's browser; Paystack returns to the parent website's
@@ -78,9 +79,9 @@ export default function ParentLearning() {
     <Screen refreshing={plans.isRefetching} onRefresh={() => void qc.invalidateQueries({ queryKey: ['learn'] })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <Txt variant="display" weight="semibold" style={{ flex: 1 }}>
-          Learning
+          {tr('Learning')}
         </Txt>
-        <Button title="Learn & play" variant="outline" icon={<Ionicons name="sparkles" size={16} color={c.text} />} onPress={() => router.push('/kids')} />
+        <Button title={tr('Learn & play')} variant="outline" icon={<Ionicons name="sparkles" size={16} color={c.text} />} onPress={() => router.push('/kids')} />
       </View>
 
       {result ? <Notice tone={result.status === 'SUCCESSFUL' ? 'success' : result.status === 'PENDING' ? 'primary' : 'danger'} text={result.message} /> : null}
@@ -101,7 +102,7 @@ export default function ParentLearning() {
         <Notice tone="danger" text={errorText(plans.error, "Couldn't load Schola Learn")} />
       ) : tab === 'progress' ? (
         !learners.length ? (
-          <Empty icon={<Ionicons name="sparkles-outline" size={36} color={c.muted} />} title="No children in Learn & play yet" text="Open Learn & play and add a child (or pick your school child) to start." />
+          <Empty icon={<Ionicons name="sparkles-outline" size={36} color={c.muted} />} title={tr('No children in Learn & play yet')} text={tr('Open Learn & play and add a child (or pick your school child) to start.')} />
         ) : (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
@@ -144,33 +145,33 @@ function Report({ learnerId, onBuy }: { learnerId: string; onBuy: () => void }) 
               const until = d.plan[t]
               return until ? (
                 <Txt key={t}>
-                  <Txt weight="semibold">{TRACK[t]}:</Txt> open until {day(until)}
+                  <Txt weight="semibold">{TRACK[t]}:</Txt>{' '}{tr('open until {{value}}', { value: day(until) })}
                 </Txt>
               ) : null
             })}
-            {!open ? <Txt>{d.learner.name} is on the free lessons. A plan opens every lesson.</Txt> : null}
+            {!open ? <Txt>{tr('{{name}} is on the free lessons. A plan opens every lesson.', { name: d.learner.name })}</Txt> : null}
           </View>
         </View>
-        <Button title={open ? 'Add more time' : 'Get a plan'} variant={open ? 'outline' : 'primary'} onPress={onBuy} />
+        <Button title={open ? tr('Add more time') : tr('Get a plan')} variant={open ? 'outline' : 'primary'} onPress={onBuy} />
       </Card>
 
       <Card>
-        <Txt variant="title">This week</Txt>
+        <Txt variant="title">{tr('This week')}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
-          <Tile icon="trophy" label="Lessons played" value={d.week.lessonsPlayed} hint={d.week.newLessonsCompleted ? `${d.week.newLessonsCompleted} new` : undefined} />
-          <Tile icon="time" label="Minutes" value={d.week.minutes} />
-          <Tile icon="star" label="Stars earned" value={d.week.starsEarned} />
-          <Tile icon="calendar" label="Days active" value={`${d.week.daysActive} / 7`} />
+          <Tile icon="trophy" label={tr('Lessons played')} value={d.week.lessonsPlayed} hint={d.week.newLessonsCompleted ? tr('{{newLessonsCompleted}} new', { newLessonsCompleted: d.week.newLessonsCompleted }) : undefined} />
+          <Tile icon="time" label={tr('Minutes')} value={d.week.minutes} />
+          <Tile icon="star" label={tr('Stars earned')} value={d.week.starsEarned} />
+          <Tile icon="calendar" label={tr('Days active')} value={`${d.week.daysActive} / 7`} />
         </View>
         <Txt tone="muted" variant="small">
-          {d.totals.streak} day{d.totals.streak === 1 ? '' : 's'} in a row · {d.totals.stars} stars in all · {d.totals.lessons} lessons finished · {d.totals.stickers} of {d.totals.allStickers} stickers
+          {tr('{{streak}} day{{value}} in a row · {{stars}} stars in all · {{lessons}} lessons finished · {{stickers}} of {{allStickers}} stickers', { streak: d.totals.streak, value: d.totals.streak === 1 ? '' : 's', stars: d.totals.stars, lessons: d.totals.lessons, stickers: d.totals.stickers, allStickers: d.totals.allStickers })}
         </Txt>
       </Card>
 
       <Card>
-        <Txt variant="title">Progress</Txt>
+        <Txt variant="title">{tr('Progress')}</Txt>
         {!d.courses.length ? (
-          <Txt tone="muted">No lessons finished yet.</Txt>
+          <Txt tone="muted">{tr('No lessons finished yet.')}</Txt>
         ) : (
           d.courses.map((co) => (
             <View key={co.id} style={{ gap: 4 }}>
@@ -179,7 +180,7 @@ function Report({ learnerId, onBuy }: { learnerId: string; onBuy: () => void }) 
                   {co.title}
                 </Txt>
                 <Txt tone="muted" variant="small">
-                  {co.completed} of {co.total} · {co.stars}★
+                  {tr('{{completed}} of {{total}} · {{stars}}★', { completed: co.completed, total: co.total, stars: co.stars })}
                 </Txt>
               </View>
               <View style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>
@@ -191,9 +192,9 @@ function Report({ learnerId, onBuy }: { learnerId: string; onBuy: () => void }) 
       </Card>
 
       <Card>
-        <Txt variant="title">Needs more practice</Txt>
+        <Txt variant="title">{tr('Needs more practice')}</Txt>
         {!d.needsPractice.length ? (
-          <Txt tone="muted">Nothing right now. Great work!</Txt>
+          <Txt tone="muted">{tr('Nothing right now. Great work!')}</Txt>
         ) : (
           <>
             <Txt tone="muted" variant="small">
@@ -202,7 +203,7 @@ function Report({ learnerId, onBuy }: { learnerId: string; onBuy: () => void }) 
             {d.needsPractice.map((w) => (
               <View key={w.skill} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(2) }}>
                 <Txt style={{ flex: 1 }}>{skillLabel(w.skill)}</Txt>
-                <Badge tone="warning" label={`missed ${w.misses}×`} />
+                <Badge tone="warning" label={tr('missed {{misses}}×', { misses: w.misses })} />
               </View>
             ))}
           </>
@@ -211,7 +212,7 @@ function Report({ learnerId, onBuy }: { learnerId: string; onBuy: () => void }) 
 
       {d.week.recent.length ? (
         <Card>
-          <Txt variant="title">Recent lessons</Txt>
+          <Txt variant="title">{tr('Recent lessons')}</Txt>
           {d.week.recent.map((a, i) => (
             <View key={i} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(2) }}>
               <Txt style={{ flex: 1 }} numberOfLines={1}>
@@ -283,15 +284,14 @@ function Plans({ data, initialTrack, initialLearner, onPay }: { data: PlansOverv
     <>
       <Card>
         <Txt tone="muted">
-          Free for everyone: the first {data.free.kidsLessonsPerWorld} lessons of every world and {data.free.kidsStorybooks} storybooks. A plan opens everything.
-          {p.familyDiscountPercent > 0 ? ` ${p.familyDiscountPercent}% off every child after the first.` : ''}
+          {tr('Free for everyone: the first {{kidsLessonsPerWorld}} lessons of every world and {{kidsStorybooks}} storybooks. A plan opens everything.{{value}}', { kidsLessonsPerWorld: data.free.kidsLessonsPerWorld, kidsStorybooks: data.free.kidsStorybooks, value: p.familyDiscountPercent > 0 ? tr('{{familyDiscountPercent}}% off every child after the first.', { familyDiscountPercent: p.familyDiscountPercent }) : '' })}
         </Txt>
       </Card>
 
       {!tracks.length ? (
-        <Notice tone="primary" text="Plans aren't on sale right now. Enjoy the free lessons!" />
+        <Notice tone="primary" text={tr('Plans aren\'t on sale right now. Enjoy the free lessons!')} />
       ) : !data.learners.length ? (
-        <Notice tone="primary" text="Add a child in Learn & play first, then come back to get a plan." />
+        <Notice tone="primary" text={tr('Add a child in Learn & play first, then come back to get a plan.')} />
       ) : (
         <>
           {tracks.length > 1 ? <Choice value={track} onChange={setTrack} options={tracks.map((t) => ({ value: t, label: TRACK[t], hint: t === 'KIDS' ? 'Nursery & primary' : 'School children, in their student app' }))} /> : null}
@@ -304,9 +304,9 @@ function Plans({ data, initialTrack, initialLearner, onPay }: { data: PlansOverv
             ]}
           />
 
-          <Txt weight="semibold">Which children?</Txt>
+          <Txt weight="semibold">{tr('Which children?')}</Txt>
           {!eligible.length ? (
-            <Txt tone="muted">JSS–SS plans are for children linked from their school.</Txt>
+            <Txt tone="muted">{tr('JSS–SS plans are for children linked from their school.')}</Txt>
           ) : (
             eligible.map((l) => {
               const on = ids.includes(l.id)
@@ -338,21 +338,21 @@ function Plans({ data, initialTrack, initialLearner, onPay }: { data: PlansOverv
                     <View key={i.learnerId} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Txt>{i.name}</Txt>
                       <Txt>
-                        {i.price < p[track][period] ? <Txt tone="success" variant="small">family discount  </Txt> : null}
+                        {i.price < p[track][period] ? <Txt tone="success" variant="small">{tr('family discount')}{' '}</Txt> : null}
                         {naira(i.price)}
                       </Txt>
                     </View>
                   ))}
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: c.border, paddingTop: space(2) }}>
-                    <Txt tone="muted">Total</Txt>
+                    <Txt tone="muted">{tr('Total')}</Txt>
                     <Txt variant="display" weight="bold">
                       {naira(quote.data.total)}
                     </Txt>
                   </View>
                   {error ? <Notice tone="danger" text={error} /> : null}
-                  <Button title={quote.data.total > 0 ? 'Pay with Paystack' : 'Open the lessons'} loading={paying} onPress={() => void pay()} />
+                  <Button title={quote.data.total > 0 ? tr('Pay with Paystack') : tr('Open the lessons')} loading={paying} onPress={() => void pay()} />
                   <Txt tone="muted" variant="small">
-                    One payment, no automatic renewals.
+                    {tr('One payment, no automatic renewals.')}
                   </Txt>
                 </>
               )}
@@ -363,7 +363,7 @@ function Plans({ data, initialTrack, initialLearner, onPay }: { data: PlansOverv
 
       {data.history.length ? (
         <Card>
-          <Txt variant="title">Payments</Txt>
+          <Txt variant="title">{tr('Payments')}</Txt>
           {data.history.map((h) => (
             <View key={h.reference} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
               <View style={{ flex: 1 }}>
@@ -375,7 +375,7 @@ function Plans({ data, initialTrack, initialLearner, onPay }: { data: PlansOverv
                 </Txt>
               </View>
               <Txt weight="semibold">{naira(h.amount)}</Txt>
-              <Badge tone={h.status === 'SUCCESSFUL' ? 'success' : h.status === 'PENDING' ? 'warning' : 'muted'} label={h.status === 'SUCCESSFUL' ? 'Paid' : h.status === 'PENDING' ? 'Not finished' : 'Not paid'} />
+              <Badge tone={h.status === 'SUCCESSFUL' ? 'success' : h.status === 'PENDING' ? 'warning' : 'muted'} label={h.status === 'SUCCESSFUL' ? tr('Paid') : h.status === 'PENDING' ? tr('Not finished') : tr('Not paid')} />
             </View>
           ))}
         </Card>
