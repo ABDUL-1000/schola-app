@@ -92,7 +92,7 @@ async function studentJobs(base: string | null) {
     ...terms.map((t) => () => getCached(p(`/report-sheets/${t}`, `/student/report-sheets/${t}`))),
   ]
   if (base) jobs.push(() => getCached(`${base}/overview`), () => getCached(`${base}/attendance`), () => getCached(`${base}/finance/bills`))
-  else jobs.push(() => getCached('/student/practice/hub'))
+  else jobs.push(() => getCached('/student/practice/hub'), () => getCached('/student/attendance'))
   return { jobs, reportCards: terms.length, historyFailed: history === null }
 }
 

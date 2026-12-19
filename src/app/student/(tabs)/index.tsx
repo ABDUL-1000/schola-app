@@ -2,7 +2,9 @@ import { View } from 'react-native'
 import { router } from 'expo-router'
 import type { Href } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
-import { RowLink, Screen, Txt, useColors } from '@/core/ui'
+import { Card, RowLink, Screen, Txt, useColors } from '@/core/ui'
+import { useMyAttendance } from '@/features/school/api'
+import { AttendanceWeeks } from '@/features/school/attendance-weeks'
 import { radius, space } from '@/core/theme'
 import { AccountBar } from '@/features/account-bar'
 import { useHub } from '@/features/student/practice'
@@ -18,9 +20,17 @@ export default function StudentHome() {
   const unfinished = hub.data?.unfinished.length ?? 0
   // Things the school's plan leaves out are hidden.
   const has = allows(useStudentModules().data)
+  const attendance = useMyAttendance()
+  const att = attendance.data
 
   return (
-    <Screen refreshing={hub.isRefetching} onRefresh={() => void hub.refetch()}>
+    <Screen
+      refreshing={hub.isRefetching}
+      onRefresh={() => {
+        void hub.refetch()
+        void attendance.refetch()
+      }}
+    >
       <AccountBar subtitle={tr('Student')} />
       <OfflineNotice />
       <View style={{ backgroundColor: c.primary, borderRadius: radius.lg, padding: space(4), gap: space(2) }}>
@@ -47,6 +57,21 @@ export default function StudentHome() {
           </View>
         ) : null}
       </View>
+
+      {att && att.timesMarked ? (
+        <Card style={{ gap: space(2) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+            <Ionicons name="calendar-outline" size={20} color={c.primary} />
+            <Txt weight="semibold" style={{ flex: 1 }}>
+              {tr('My attendance')}
+            </Txt>
+            <Txt variant="subtitle" weight="semibold" style={{ color: (att.percent ?? 0) >= 90 ? c.success : (att.percent ?? 0) >= 75 ? c.warning : c.danger }}>
+              {att.percent ?? 0}%
+            </Txt>
+          </View>
+          <AttendanceWeeks summary={att} max={3} />
+        </Card>
+      ) : null}
 
       {has('ai') && (
         <RowLink icon="sparkles-outline" title={tr('AI Tutor')} text={tr('Ask anything: step-by-step solutions, simple explanations, quick quizzes.')} onPress={() => router.push('/student/tutor')} />

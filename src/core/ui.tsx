@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Ionicons } from '@expo/vector-icons'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native'
 import type { StyleProp, TextInputProps, TextStyle, ViewStyle } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { KeyboardAwareScrollView, useKeyboardState } from 'react-native-keyboard-controller'
 import { rtlStyle, textOfChildren, flipX } from './rtl'
 import { colors as light, darkColors, fonts, radius, shadow, size, space } from './theme'
 
@@ -27,15 +28,27 @@ export function Txt({ children, variant = 'body', tone = 'default', weight, styl
   )
 }
 
+/**
+ * Space to leave under the last thing on screen for the phone's own buttons or gesture bar
+ * (the app draws edge to edge). None while the keyboard is up: it covers that area anyway.
+ */
+export function useBottomSpace(extra = 0) {
+  const { bottom } = useSafeAreaInsets()
+  const keyboard = useKeyboardState((k) => k.isVisible)
+  return extra + (keyboard ? 0 : bottom)
+}
+
 export function Screen({ children, scroll = true, refreshing, onRefresh, padded = true, edges = ['top'] }: { children: ReactNode; scroll?: boolean; refreshing?: boolean; onRefresh?: () => void; padded?: boolean; edges?: ('top' | 'bottom')[] }) {
   const c = useColors()
   const pad = padded ? { padding: space(4), gap: space(3) } : undefined
+  const bottomSpace = useBottomSpace()
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: c.appBg }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[pad, { paddingBottom: space(10) }]} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}>
+        // Keyboard-aware: a focused field is scrolled up above the keyboard.
+        <KeyboardAwareScrollView bottomOffset={space(6)} keyboardShouldPersistTaps="handled" contentContainerStyle={[pad, { paddingBottom: space(10) + (edges.includes('bottom') ? 0 : bottomSpace) }]} refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.primary} /> : undefined}>
           {children}
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : (
         <View style={[{ flex: 1 }, pad]}>{children}</View>
       )}

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { Alert, Modal, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import type { ScrollViewInstance } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -96,7 +97,7 @@ export default function Tutor() {
 
   return (
     <Screen scroll={false} padded={false} edges={['top', 'bottom']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" automaticOffset>
         <View style={{ paddingHorizontal: space(4), paddingTop: space(2) }}>
           <PageHeader
             title={tr('AI Tutor')}

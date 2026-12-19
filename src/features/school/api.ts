@@ -29,6 +29,21 @@ export interface Attendance {
   counts: Record<'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED', number>
   rate: number | null
   recent: { date: string; status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED'; remark: string | null }[]
+  /** Counted on school days only (weekends and holidays left out). Older servers don't send it. */
+  summary?: AttendanceSummary | null
+}
+/** A student's attendance this term, week by week (the student's own screen uses it directly). */
+export interface AttendanceSummary {
+  term: { name: string; session: string | null } | null
+  sessionsPerDay: number
+  daysOpen: number
+  timesOpened: number
+  timesMarked: number
+  timesPresent: number
+  timesAbsent: number
+  percent: number | null
+  weeks: { label: string; from: string; to: string; daysOpen: number; present: number; absent: number; marks: number; percent: number | null }[]
+  upcomingHolidays: { name: string; startDate: string; endDate: string }[]
 }
 export interface QuizPerformance {
   quizzes?: { id: string; title: string; subject?: string | null; percent?: number | null; score?: number | null; total?: number | null; released?: boolean; submittedAt?: string | null }[]
@@ -36,6 +51,8 @@ export interface QuizPerformance {
 
 export const useOverview = (child: string) => useQuery({ queryKey: ['school', child, 'overview'], queryFn: () => getCached<Overview>(`${childBase(child)}/overview`) })
 export const useAttendance = (child: string) => useQuery({ queryKey: ['school', child, 'attendance'], queryFn: () => getCached<Attendance>(`${childBase(child)}/attendance`) })
+/** The signed-in student's own attendance this term. */
+export const useMyAttendance = (enabled = true) => useQuery({ queryKey: ['school', 'me', 'attendance'], queryFn: () => getCached<AttendanceSummary>('/student/attendance'), enabled })
 
 // ── School fees (parents) ───────────────────────────────────
 export interface Bill {

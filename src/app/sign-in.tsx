@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/core/auth'
 import { errorText } from '@/core/api'
@@ -51,7 +51,6 @@ export default function SignIn() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'bottom']}>
         <View style={{ alignItems: 'center', gap: space(2), marginTop: space(14), marginBottom: space(6) }}>
           <Logo height={52} />
@@ -120,6 +119,5 @@ export default function SignIn() {
           {student ? 'Forgot your password? Ask your school to reset it.' : "Don't have an account or forgot your password? Use the Schola parent website for now."}
         </Txt>
       </Screen>
-    </KeyboardAvoidingView>
   )
 }

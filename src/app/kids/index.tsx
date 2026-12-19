@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, Modal, Pressable, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
@@ -177,7 +178,7 @@ function ChildForm({ edit, from, onClose, onSaved }: { edit?: Learner; from?: Le
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(43,35,80,0.6)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <KeyboardAvoidingView behavior="padding" automaticOffset style={{ flex: 1, backgroundColor: 'rgba(43,35,80,0.6)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <View style={[{ backgroundColor: kidColors.white, borderRadius: kidRadius.lg, padding: 22, gap: 14, width: 360, maxWidth: '100%' }, kidShadow]}>
             <KidText size="subtitle" weight="bold">

@@ -8,6 +8,7 @@ import { radius, space } from '@/core/theme'
 import { Avatar } from '@/features/avatar'
 import { childName, useChildren } from '@/features/parent/children'
 import { useAttendance, useBills, useOverview, useResultHistory } from '@/features/school/api'
+import { AttendanceWeeks } from '@/features/school/attendance-weeks'
 
 import { tr } from '@/core/i18n'
 const STATUS = { PRESENT: 'Present', LATE: 'Late', ABSENT: 'Absent', EXCUSED: 'Excused' } as const
@@ -81,6 +82,7 @@ export default function ChildScreen() {
                 <View key={d.date} accessibilityLabel={`${d.date}: ${STATUS[d.status]}`} style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: dot[d.status] }} />
               ))}
             </View>
+            {attendance.data.summary ? <AttendanceWeeks summary={attendance.data.summary} max={4} /> : null}
             {attendance.data.recent[0] ? (
               <Txt variant="small" tone="muted">
                 {tr('Last marked {{toLocaleDateString}}: {{value}}{{value2}}', { toLocaleDateString: new Date(attendance.data.recent[0].date).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' }), value: STATUS[attendance.data.recent[0].status], value2: attendance.data.recent[0].remark ? ` · ${attendance.data.recent[0].remark}` : '' })}

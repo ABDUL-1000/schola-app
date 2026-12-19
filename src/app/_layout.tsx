@@ -14,6 +14,7 @@ import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold'
 import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { AuthProvider, useAuth } from '@/core/auth'
 import { colors, darkColors } from '@/core/theme'
 import { loadTheme } from '@/core/appearance'
@@ -53,11 +54,13 @@ export default function RootLayout() {
   if ((!fontsLoaded && !fontError) || !langReady) return null
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <Navigator />
-        </AuthProvider>
-      </QueryClientProvider>
+      <KeyboardProvider>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <Navigator />
+          </AuthProvider>
+        </QueryClientProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   )
 }
