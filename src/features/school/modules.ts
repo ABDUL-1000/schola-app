@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { get } from '@/core/api'
+import { getCached } from '@/core/offline-cache'
 
 /**
  * Which parts of Schola the school's plan includes (the server's utils/modules.ts).
@@ -8,12 +8,12 @@ import { get } from '@/core/api'
 type Modules = { modules: string[] } | null
 
 export const useStudentModules = () =>
-  useQuery({ queryKey: ['school-modules', 'student'], queryFn: () => get<Modules>('/student/modules'), staleTime: 5 * 60 * 1000 })
+  useQuery({ queryKey: ['school-modules', 'student'], queryFn: () => getCached<Modules>('/student/modules'), staleTime: 5 * 60 * 1000 })
 
 export const useChildModules = (studentId: string | undefined) =>
   useQuery({
     queryKey: ['school-modules', 'child', studentId],
-    queryFn: () => get<Modules>(`/guardian/students/${studentId}/modules`),
+    queryFn: () => getCached<Modules>(`/guardian/students/${studentId}/modules`),
     enabled: !!studentId,
     staleTime: 5 * 60 * 1000,
   })

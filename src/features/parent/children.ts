@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { get } from '@/core/api'
+import { getCached } from '@/core/offline-cache'
 
 /** A child linked to the signed-in parent (GET /guardian/students). */
 export interface Child {
@@ -22,5 +22,5 @@ export interface Child {
 export const childName = (c: Child) => c.fullname || [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Your child'
 
 export function useChildren() {
-  return useQuery({ queryKey: ['guardian', 'children'], queryFn: () => get<Child[]>('/guardian/students') })
+  return useQuery({ queryKey: ['guardian', 'children'], queryFn: () => getCached<Child[]>('/guardian/students') })
 }

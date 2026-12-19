@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { get, post } from '@/core/api'
+import { getCached } from '@/core/offline-cache'
 
 /**
  * School features in the app, for parents (about one linked child) and students (about
@@ -33,8 +34,8 @@ export interface QuizPerformance {
   quizzes?: { id: string; title: string; subject?: string | null; percent?: number | null; score?: number | null; total?: number | null; released?: boolean; submittedAt?: string | null }[]
 }
 
-export const useOverview = (child: string) => useQuery({ queryKey: ['school', child, 'overview'], queryFn: () => get<Overview>(`${childBase(child)}/overview`) })
-export const useAttendance = (child: string) => useQuery({ queryKey: ['school', child, 'attendance'], queryFn: () => get<Attendance>(`${childBase(child)}/attendance`) })
+export const useOverview = (child: string) => useQuery({ queryKey: ['school', child, 'overview'], queryFn: () => getCached<Overview>(`${childBase(child)}/overview`) })
+export const useAttendance = (child: string) => useQuery({ queryKey: ['school', child, 'attendance'], queryFn: () => getCached<Attendance>(`${childBase(child)}/attendance`) })
 
 // ── School fees (parents) ───────────────────────────────────
 export interface Bill {
@@ -60,7 +61,7 @@ export interface FeeQuote {
 }
 
 export const useBills = (child: string) =>
-  useQuery({ queryKey: ['school', child, 'bills'], queryFn: () => get<Bill[]>(`${childBase(child)}/finance/bills`), refetchInterval: 30_000 })
+  useQuery({ queryKey: ['school', child, 'bills'], queryFn: () => getCached<Bill[]>(`${childBase(child)}/finance/bills`), refetchInterval: 30_000 })
 export const quoteFee = (child: string, billId: string, amount: number) => post<FeeQuote>(`${childBase(child)}/finance/quote`, { billId, amount })
 export const payFee = (child: string, billId: string, amount: number, callbackUrl: string) =>
   post<{ reference: string; authorizationUrl: string; receiptNumber: string | null }>(`${childBase(child)}/finance/pay-online`, { billId, amount, callbackUrl })
@@ -119,13 +120,13 @@ export interface ReportCard {
 export const useResultHistory = (who: Who) =>
   useQuery({
     queryKey: ['school', key(who), 'results'],
-    queryFn: async () => (await get<ResultSession[] | null>(who === 'me' ? '/student/report-sheets/history' : `${childBase(who.child)}/report-sheets`)) ?? [],
+    queryFn: async () => (await getCached<ResultSession[] | null>(who === 'me' ? '/student/report-sheets/history' : `${childBase(who.child)}/report-sheets`)) ?? [],
   })
 export const useReportCard = (who: Who, termId: string | null) =>
   useQuery({
     queryKey: ['school', key(who), 'report', termId],
     enabled: !!termId,
-    queryFn: () => get<ReportCard>(who === 'me' ? `/student/report-sheets/${termId}` : `${childBase(who.child)}/report-sheets/${termId}`),
+    queryFn: () => getCached<ReportCard>(who === 'me' ? `/student/report-sheets/${termId}` : `${childBase(who.child)}/report-sheets/${termId}`),
   })
 
 // ── ID card ─────────────────────────────────────────────────
@@ -150,7 +151,7 @@ export interface IdCard {
   message: string | null
 }
 export const useIdCard = (who: Who) =>
-  useQuery({ queryKey: ['school', key(who), 'id-card'], queryFn: () => get<IdCard>(who === 'me' ? '/student/id-card' : `${childBase(who.child)}/id-card`) })
+  useQuery({ queryKey: ['school', key(who), 'id-card'], queryFn: () => getCached<IdCard>(who === 'me' ? '/student/id-card' : `${childBase(who.child)}/id-card`) })
 
 // ── Account ─────────────────────────────────────────────────
 export const linkChild = (linkCode: string, relationship?: string) => post<{ id?: string }>('/guardian/students/link', { linkCode: linkCode.trim(), relationship: relationship || undefined })

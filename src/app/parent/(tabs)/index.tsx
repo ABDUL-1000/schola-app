@@ -9,6 +9,7 @@ import { AccountBar } from '@/features/account-bar'
 import { Avatar } from '@/features/avatar'
 import { childName, useChildren } from '@/features/parent/children'
 import { flipX } from '@/core/rtl'
+import { OfflineNotice } from '@/features/offline-ready-card'
 
 import { tr } from '@/core/i18n'
 /** Parent dashboard: linked children (tap for attendance, results, fees, ID card), and Kids mode. */
@@ -19,6 +20,7 @@ export default function ParentHome() {
   return (
     <Screen refreshing={children.isRefetching} onRefresh={() => void children.refetch()}>
       <AccountBar subtitle={tr('Parent')} />
+      <OfflineNotice />
 
       {/* Kids mode: the child picker, then the worlds. */}
       <Pressable

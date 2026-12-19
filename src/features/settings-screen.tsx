@@ -7,6 +7,7 @@ import { Button, Card, Notice, PageHeader, PasswordField, Screen, Txt, useColors
 import { space } from '@/core/theme'
 import { Avatar } from './avatar'
 import { LanguageCard } from './language-card'
+import { OfflineReadyCard } from './offline-ready-card'
 
 import { tr } from '@/core/i18n'
 /** Account settings for parents and students: who's signed in, change password, sign out. */
@@ -55,6 +56,7 @@ export function SettingsScreen() {
       </Card>
 
       <LanguageCard />
+      <OfflineReadyCard />
 
       <Card>
         <Txt variant="title">{tr('Change password')}</Txt>

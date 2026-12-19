@@ -7,6 +7,7 @@ import { radius, space } from '@/core/theme'
 import { AccountBar } from '@/features/account-bar'
 import { useHub } from '@/features/student/practice'
 import { allows, useStudentModules } from '@/features/school/modules'
+import { OfflineNotice } from '@/features/offline-ready-card'
 
 import { tr } from '@/core/i18n'
 /** Student dashboard (JSS–SS): AI tutor, CBT practice, results and ID card. */
@@ -21,6 +22,7 @@ export default function StudentHome() {
   return (
     <Screen refreshing={hub.isRefetching} onRefresh={() => void hub.refetch()}>
       <AccountBar subtitle={tr('Student')} />
+      <OfflineNotice />
       <View style={{ backgroundColor: c.primary, borderRadius: radius.lg, padding: space(4), gap: space(2) }}>
         <Txt variant="subtitle" weight="semibold" style={{ color: c.white }}>
           {tr('Ready to learn?')}

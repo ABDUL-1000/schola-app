@@ -5,6 +5,7 @@ import { loadSession, onSessionChange, saveSession } from './session'
 import type { Session } from './session'
 import { portalFor } from '@/portal'
 import { signOutOfLearn } from '@/kids/sign-out'
+import { clearOfflineCache } from './offline-cache'
 import type { Role } from '@/portal'
 
 /**
@@ -68,6 +69,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (role) await api.post(portalFor(role).logoutPath).catch(() => undefined)
     // Kids mode: upload any results still waiting, then forget this account's saved lessons.
     await signOutOfLearn()
+    // Results, fees and report cards saved for offline belong to this account.
+    await clearOfflineCache()
     await saveSession(null)
     setStatus('signedOut')
   }, [session?.role])

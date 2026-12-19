@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, get, post } from '@/core/api'
+import { getCached } from '@/core/offline-cache'
 
 /** CBT practice for students: same endpoints as the student website's Practice page. */
 export type PracticeKind = 'QUIZ' | 'PAST' | 'AI'
@@ -94,7 +95,7 @@ export interface StartBody {
   difficulty?: 'easy' | 'medium' | 'hard'
 }
 
-export const useHub = () => useQuery({ queryKey: ['practice', 'hub'], queryFn: () => get<Hub>('/student/practice/hub') })
+export const useHub = () => useQuery({ queryKey: ['practice', 'hub'], queryFn: () => getCached<Hub>('/student/practice/hub') })
 export const useSession = (id: string) =>
   useQuery({ queryKey: ['practice', 'session', id], queryFn: () => get<Session>(`/student/practice/sessions/${id}`), staleTime: Infinity, refetchOnWindowFocus: false })
 

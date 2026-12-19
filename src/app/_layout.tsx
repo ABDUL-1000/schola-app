@@ -20,6 +20,7 @@ import { loadTheme } from '@/core/appearance'
 import { BrandSplash } from '@/features/brand-splash'
 import { AppUpdates } from '@/core/app-updates'
 import { languageBase, loadLanguage, syncLanguage } from '@/core/i18n'
+import { useOfflineDownload } from '@/features/offline-download'
 
 void SplashScreen.preventAutoHideAsync()
 // Light / dark / same as phone.
@@ -72,6 +73,9 @@ function Navigator() {
   useEffect(() => {
     if (signedIn && role) void syncLanguage(languageBase(role))
   }, [signedIn, role])
+
+  // Save results, report cards, fees and more for offline use, without opening each screen.
+  useOfflineDownload(signedIn ? role : null)
 
   return (
     <>
