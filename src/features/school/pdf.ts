@@ -1,6 +1,8 @@
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import type { IdCard, ReportCard, Slot } from './api'
+import { idCardVerifyUrl } from './api'
+import { qrSvg } from './qr'
 import { reportLang, reportText } from './report-lang'
 
 /**
@@ -158,6 +160,7 @@ export function idCardHtml(c: IdCard) {
       ${p.emergencyName || p.emergencyPhone ? `<p>In an emergency: ${esc([p.emergencyName, p.emergencyPhone].filter(Boolean).join(' · '))}</p>` : ''}
       ${c.template?.motto ? `<p><i>${esc(c.template.motto)}</i></p>` : ''}
     </div>
+    ${idCardVerifyUrl(c) ? `<div style="position:absolute;right:4mm;bottom:5mm;text-align:center;font-size:2mm;font-weight:700;color:#374151">${qrSvg(idCardVerifyUrl(c)!, '16mm')}<div>SCAN TO VERIFY</div></div>` : ''}
     <div class="bar"></div>
   </div>
   </body></html>`

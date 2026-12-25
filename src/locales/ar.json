@@ -283,5 +283,6 @@
   "{{value}} fees owed": "رسوم مستحقة {{value}}",
   "{{value}} still to pay. Pay online here.": "متبقٍ للدفع {{value}}. ادفع عبر الإنترنت هنا.",
   "· practice": "· تدرب",
-  "· {{minutes}} min": "· {{minutes}} دقيقة"
+  "· {{minutes}} min": "· {{minutes}} دقيقة",
+  "Scan to check this card is genuine. It opens the school's page showing who it belongs to.": "امسح للتأكد من أن البطاقة أصلية. يفتح صفحة المدرسة التي تُظهر صاحبها."
 }

@@ -5,7 +5,9 @@ import { Ionicons } from '@expo/vector-icons'
 import { errorText } from '@/core/api'
 import { Button, Card, Loading, Notice, PageHeader, Screen, Txt, useColors } from '@/core/ui'
 import { radius, space } from '@/core/theme'
-import { useIdCard } from './api'
+import Svg, { Path, Rect } from 'react-native-svg'
+import { idCardVerifyUrl, useIdCard } from './api'
+import { qrPath } from './qr'
 import type { Who } from './api'
 import { idCardHtml, sharePdf } from './pdf'
 
@@ -77,6 +79,7 @@ export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string })
             </View>
             <View style={{ height: 8, backgroundColor: accent }} />
           </View>
+          {idCardVerifyUrl(d) ? <VerifyQr value={idCardVerifyUrl(d)!} /> : null}
           {d.person.emergencyName || d.person.emergencyPhone ? (
             <Card>
               <Txt variant="small" tone="muted">
@@ -90,6 +93,23 @@ export function IdCardScreen({ who, subtitle }: { who: Who; subtitle?: string })
         </>
       )}
     </Screen>
+  )
+}
+
+/** The card's QR code: scanning it opens the school's page confirming whose card this is. */
+function VerifyQr({ value }: { value: string }) {
+  const p = qrPath(value)
+  if (!p) return null
+  return (
+    <Card style={{ alignItems: 'center' }}>
+      <Svg width={150} height={150} viewBox={`0 0 ${p.n} ${p.n}`}>
+        <Rect width={p.n} height={p.n} fill="#fff" />
+        <Path d={p.d} fill="#111827" />
+      </Svg>
+      <Txt variant="small" tone="muted" style={{ textAlign: 'center' }}>
+        {tr('Scan to check this card is genuine. It opens the school\'s page showing who it belongs to.')}
+      </Txt>
+    </Card>
   )
 }
 

@@ -150,7 +150,9 @@ export const useReportCard = (who: Who, termId: string | null) =>
 export interface IdCard {
   school: { schoolName: string; logo: string | null; address: string | null; city?: string | null; state?: string | null; phone?: string | null; email?: string | null; initials: string }
   session: { name: string; endDate: string | null } | null
-  template: { primaryColor?: string; accentColor?: string; motto?: string; studentTitle?: string; validUntil?: string | null; returnNote?: string; signatoryTitle?: string; signatureUrl?: string | null } | null
+  template: { primaryColor?: string; accentColor?: string; motto?: string; studentTitle?: string; validUntil?: string | null; returnNote?: string; signatoryTitle?: string; signatureUrl?: string | null; fields?: { qr?: boolean } } | null
+  /** verifyBase + person.verifyCode = the link in the card's QR code. */
+  verifyBase?: string
   person: {
     fullname: string
     photo: string | null
@@ -164,9 +166,14 @@ export interface IdCard {
     emergencyPhone: string | null
     branch: string | null
     locked: boolean
+    verifyCode?: string
   }
   message: string | null
 }
+
+/** The link the card's QR code opens: scanning it shows the school's page confirming the card (null if hidden or not sent). */
+export const idCardVerifyUrl = (c: IdCard) =>
+  c.template?.fields?.qr !== false && c.verifyBase && c.person.verifyCode ? c.verifyBase + c.person.verifyCode : null
 export const useIdCard = (who: Who) =>
   useQuery({ queryKey: ['school', key(who), 'id-card'], queryFn: () => getCached<IdCard>(who === 'me' ? '/student/id-card' : `${childBase(who.child)}/id-card`) })
 
