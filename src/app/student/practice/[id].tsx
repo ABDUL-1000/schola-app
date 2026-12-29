@@ -11,6 +11,8 @@ import { Markdown } from '@/features/markdown'
 import { checkAnswer, clock, explainQuestion, saveAnswers, submitPractice, useSession } from '@/features/student/practice'
 import type { FinishedSession, LiveSession, Question } from '@/features/student/practice'
 import { flipX } from '@/core/rtl'
+import { ScientificCalculator, initCalc } from '@/features/calculator/calculator'
+import type { CalcState } from '@/features/calculator/calculator'
 
 import { tr } from '@/core/i18n'
 /** One CBT test: answering it, or the score and review once it's submitted. */
@@ -41,6 +43,10 @@ function Live({ s }: { s: LiveSession }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [grid, setGrid] = useState(false)
+  // Teacher quizzes: only when the teacher allowed it. Past questions and AI practice: always.
+  const canCalc = s.allowCalculator !== false
+  const [calcOpen, setCalcOpen] = useState(false)
+  const [calc, setCalc] = useState<CalcState>(() => initCalc())
   const done = useRef(false)
 
   // Timer, from the server's remaining time when the test opened.
@@ -148,14 +154,21 @@ function Live({ s }: { s: LiveSession }) {
           subtitle={`${s.subject}${practice ? ' · practice' : ''}`}
           onBack={leave}
           right={
-            left !== null ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+            {canCalc ? (
+              <Pressable onPress={() => setCalcOpen(true)} accessibilityRole="button" accessibilityLabel={tr('Calculator')} hitSlop={8} style={({ pressed }) => ({ padding: 6, borderRadius: radius.pill, backgroundColor: c.card, opacity: pressed ? 0.6 : 1 })}>
+                <Ionicons name="calculator-outline" size={18} color={c.primary} />
+              </Pressable>
+            ) : null}
+            {left !== null ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingHorizontal: space(2.5), borderRadius: radius.pill, backgroundColor: low ? c.dangerSoft : c.card }}>
                 <Ionicons name="time-outline" size={16} color={low ? c.danger : c.text} />
                 <Txt weight="semibold" style={{ color: low ? c.danger : c.text, fontVariant: ['tabular-nums'] }}>
                   {clock(left)}
                 </Txt>
               </View>
-            ) : null
+            ) : null}
+            </View>
           }
         />
         <View style={{ height: 6, borderRadius: 3, backgroundColor: c.border, overflow: 'hidden' }}>
@@ -240,6 +253,22 @@ function Live({ s }: { s: LiveSession }) {
               })}
             </ScrollView>
             <Button title={tr('Submit test')} onPress={() => { setGrid(false); confirmSubmit() }} loading={submitting} />
+          </Pressable>
+        </Pressable>
+      </Modal>
+      {/* The calculator sheet keeps its sum when closed and opened again. */}
+      <Modal visible={calcOpen} transparent animationType="slide" onRequestClose={() => setCalcOpen(false)}>
+        <Pressable onPress={() => setCalcOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+          <Pressable style={{ backgroundColor: c.appBg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: space(4), paddingBottom: space(8), gap: space(2) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Txt variant="subtitle" weight="semibold">
+                {tr('Calculator')}
+              </Txt>
+              <Pressable onPress={() => setCalcOpen(false)} accessibilityRole="button" accessibilityLabel={tr('Close calculator')} hitSlop={10}>
+                <Ionicons name="close" size={22} color={c.muted} />
+              </Pressable>
+            </View>
+            <ScientificCalculator compact state={calc} setState={setCalc} />
           </Pressable>
         </Pressable>
       </Modal>

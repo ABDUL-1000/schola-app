@@ -68,6 +68,8 @@ export interface Question {
 export interface LiveSession extends Base {
   finished: false
   remainingSec: number | null
+  /** Whether the on-screen calculator may be used (older servers leave it out). */
+  allowCalculator?: boolean
   picked: Record<string, string>
   questions: Question[]
 }

@@ -86,6 +86,7 @@ export default function StudentHome() {
         />
       )}
       <RowLink icon="document-text-outline" title={tr('Results')} text={tr('Your report cards. Download as PDF.')} tone="success" onPress={() => router.push('/student/results')} />
+      <RowLink icon="calculator-outline" title={tr('Calculator')} text={tr('Scientific calculator. Works without internet.')} onPress={() => router.push('/student/calculator' as Href)} />
       {has('documents') && <RowLink icon="card-outline" title={tr('ID card')} text={tr('Your school ID card, front and back.')} onPress={() => router.push('/student/id-card')} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(1) }}>
         <Ionicons name="information-circle-outline" size={16} color={c.muted} />
