@@ -163,6 +163,7 @@ export default function ChildScreen() {
         onPress={() => router.push({ pathname: '/parent/child/[id]/fees', params })}
       />
       <RowLink icon="document-text-outline" title={tr('Results')} text={tr('Report cards for every term. Download as PDF.')} onPress={() => router.push({ pathname: '/parent/child/[id]/results', params })} />
+      <RowLink icon="calendar-outline" title={tr('School calendar')} text={tr('Term dates, holidays and school events.')} onPress={() => router.push({ pathname: '/parent/child/[id]/calendar', params } as never)} />
       {has('documents') && (
         <RowLink icon="card-outline" title={tr('ID card')} text={tr('Their school ID card, front and back.')} onPress={() => router.push({ pathname: '/parent/child/[id]/id-card', params })} />
       )}

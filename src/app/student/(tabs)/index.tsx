@@ -86,6 +86,7 @@ export default function StudentHome() {
         />
       )}
       <RowLink icon="document-text-outline" title={tr('Results')} text={tr('Your report cards. Download as PDF.')} tone="success" onPress={() => router.push('/student/results')} />
+      <RowLink icon="calendar-outline" title={tr('School calendar')} text={tr('Term dates, holidays and school events.')} onPress={() => router.push('/student/calendar' as Href)} />
       <RowLink icon="calculator-outline" title={tr('Calculator')} text={tr('Scientific calculator. Works without internet.')} onPress={() => router.push('/student/calculator' as Href)} />
       {has('documents') && <RowLink icon="card-outline" title={tr('ID card')} text={tr('Your school ID card, front and back.')} onPress={() => router.push('/student/id-card')} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(1) }}>
