@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { Ionicons } from '@expo/vector-icons'
 import { errorText } from '@/core/api'
+import { confirm } from '@/core/confirm'
 import { BackButton, Bubble, KidButton, KidText, Raised } from '@/kids/ui'
 import { Mascot } from '@/kids/mascots'
 import { AVATARS, KidAvatar } from '@/kids/people'
@@ -164,6 +165,7 @@ function ChildForm({ edit, from, onClose, onSaved }: { edit?: Learner; from?: Le
   }
   const remove = async () => {
     if (!edit) return
+    if (!(await confirm(tr('Remove {{name}}?', { name: edit.name }), tr('This can’t be undone.'), tr('Remove')))) return
     setBusy(true)
     try {
       await removeLearner(edit.id)
