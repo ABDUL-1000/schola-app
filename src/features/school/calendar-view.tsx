@@ -14,7 +14,7 @@ import { tr } from '@/core/i18n'
 
 export type CalendarItem = {
   id: string
-  source: 'TERM' | 'HOLIDAY' | 'EVENT'
+  source: 'TERM' | 'HOLIDAY' | 'EVENT' | 'EXAM_TIMETABLE'
   kind: string
   title: string
   description: string | null
@@ -36,6 +36,7 @@ export const KIND_LABEL: Record<string, string> = {
   CLOSURE: 'School closed',
   EVENT: 'Event',
   EXAM: 'Exams',
+  TEST: 'Tests',
   MEETING: 'Meeting',
   PTA: 'PTA meeting',
   SPORTS: 'Sports',
@@ -53,6 +54,7 @@ const KIND_COLOR: Record<string, string> = {
   MIDTERM: '#fb7185',
   CLOSURE: '#b91c1c',
   EXAM: '#8b5cf6',
+  TEST: '#c084fc',
   MEETING: '#3b82f6',
   PTA: '#f59e0b',
   SPORTS: '#f97316',
